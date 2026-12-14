@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Childhood Games</title>
 <style>
   :root { --muted:#a9bbd3; }
@@ -36,6 +36,8 @@
   #pek button.nere { background:rgba(255,211,77,.55); }
   #pek.aktiv { display:flex; }
   body.pekskarm { overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
+  /* Ingen zoom eller scroll i spelsidan: varken nyp, dubbeltryck eller långtryck på mobilen. */
+  html, body { touch-action:none; -webkit-text-size-adjust:100%; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
 </style>
 </head>
 <body>
@@ -52,6 +54,18 @@
 import { startGame } from './motor/main.js';
 
 const q = new URLSearchParams(location.search);
+
+// iOS Safari bryr sig inte om user-scalable=no, så nyp- och dubbeltryckszoom stoppas här också.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+let senasteTryck = 0;
+document.addEventListener('touchend', (e) => {
+  const nu = Date.now();
+  if (nu - senasteTryck < 350 && !e.target.closest('#ruta')) e.preventDefault();
+  senasteTryck = nu;
+}, { passive: false });
 const namn = q.get('spel') || 'tomtenissar';
 const canvas = document.getElementById('skarm');
 const rubrik = document.getElementById('rubrik');
