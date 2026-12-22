@@ -3,6 +3,7 @@ import { loadGame } from './loader.js';
 import { drawRoom } from './render.js';
 import { Game } from './game.js';
 import { Audio } from './audio.js';
+import { Film, waitForStart } from './film.js';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -18,24 +19,28 @@ function vkOf(e) {
 
 export async function startGame(name, canvas, ui, variant) {
   const project = await loadGame(name, variant);
+  project.saveKey = `cg:${name}:${variant || 'original'}:`;  // localStorage för save_*/load_*
   const audio = new Audio(project, `data/${name}/`);
   await audio.load();
+  ui.ljud?.(audio);
   let scale = 1;
   const view = { w: 640, h: 480 };
   const fit = () => {
     const extra = ui.chromeHeight();
     const res = ui.reserve ? ui.reserve() : { w: 0, h: 0 };  // plats för pekknappar
     const s = Math.min((innerWidth - res.w) / view.w, (innerHeight - extra - res.h) / view.h);
-    scale = s >= 1 ? Math.floor(s) : s;  // heltal ger skarpa pixlar
+    // är ett heltal ändå; annars bråktal med pixelated-skalning, hellre stort än knivskarpt.
+    scale = s >= 1 && s - Math.floor(s) < 0.15 ? Math.floor(s) : s;
     canvas.style.width = `${view.w * scale}px`;
     canvas.style.height = `${view.h * scale}px`;
   };
   const ctx = canvas.getContext('2d');
-  let game;
+  let game, fusk = null;
   const render = () => {
     game.updateView();
     const v = game.viewRect();
-    drawRoom(ctx, project, { ...game.roomData, backgrounds: game.backgrounds }, game.instances.filter((i) => !i.deleted), v);
+    drawRoom(ctx, project, { ...game.roomData, backgrounds: game.backgrounds }, game.instances.filter((i) => !i.deleted), v, (c, i) => game.drawEvent(c, i));
+    if (fusk) fusk.draw(ctx, v);  // ?fusk=1: blockinnehåll, rörmål, FUSK-markören (motor/fusk.js)
   };
   game = new Game(project, canvas, {
     audio,
@@ -67,6 +72,7 @@ export async function startGame(name, canvas, ui, variant) {
 
   // mus (koordinater i rummet)
   const toRoom = (e) => {
+    if (!game.roomData) return;  // Introt har egna pekhändelser innan första rummet finns.
     const r = canvas.getBoundingClientRect();
     const v = game.viewRect();
     game.mouse.x = Math.floor((e.clientX - r.left) / (r.width / canvas.width)) + v.x;
@@ -85,12 +91,43 @@ export async function startGame(name, canvas, ui, variant) {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  window.__spel = { game, project };
+  // ?fusk=1 (2026-12-15): oändliga liv, ingen topplista, syn på blockens innehåll och rörens mål. Modulen laddas bara då.
+  if (new URLSearchParams(location.search).get('fusk') === '1') fusk = (await import('./fusk.js')).installFusk({ game, project, name });
+  // ?bana=<rumsnamn> (test, 2026-12-15): spelet börjar i det rummet i stället för det första, utan intro, och börjar
+  // om där efter GAME OVER. Rummet behöver inte ligga i banföljden (Goombas Ultimate: ?bana=Provbana).
+  const startNamn = new URLSearchParams(location.search).get('bana');
+  const startRum = startNamn ? project.rooms.find((r) => r && r.name === startNamn) : null;
+  if (startNamn && !startRum) console.warn('[spel] ?bana: inget rum heter', startNamn);
+  // Intro (Ultimate): startskärm (för ljudet), sedan filmen. ?intro=0 hoppar över (för test).
+  if (project.intro && !startRum && new URLSearchParams(location.search).get('intro') !== '0') {
+    game.modal = true;
+    const film = new Film({ project, ctx, audio, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
+    window.__spel.film = film;
+    const [w, h] = project.intro.vy || [640, 480];
+    film.resize(w, h);
+    await waitForStart(ctx, w, h, project.intro.start_text, project.intro);
+    audio.unlock();
+    await film.play(project.intro);
+    game.modal = false;
+  }
+  // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
+  if (project.variant?.ultimate) (await import('./ultimate.js')).installUltimate({ game, project, canvas, audio, name });
+  if (startRum) {
+    // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
+    // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).
+    const restart = game.restart.bind(game);
+    game.restart = () => { restart(); Game.prototype.loadRoom.call(game, startRum.id); window.__spel.ultimate?.nyBana(); };
+  }
+
   // stegloop
+  await window.__spel.ultimate?.karta?.vantar;
   const fps = { frames: 0, steps: 0, t: performance.now(), shown: 0, stepsShown: 0 };
   let acc = 0;
   let last = performance.now();
   game.restart();
   render();
+  window.__spel.ultimate?.kartaOmFramsteg();
   const tick = (now) => {
     let dt = now - last;
     last = now;
@@ -118,7 +155,7 @@ export async function startGame(name, canvas, ui, variant) {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  window.__spel = { game, project, fps };
+  Object.assign(window.__spel, { game, project, fps });
   // Felsökning: window.__skarmbild('namn') sparar canvas till nybygge/felsok/namn.png
   window.__skarmbild = (namn) => fetch(`/__skarmbild/${namn}`, { method: 'POST', body: canvas.toDataURL('image/png') });
   return game;

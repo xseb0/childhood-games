@@ -33,7 +33,8 @@ export function drawSprite(ctx, project, spriteId, frame, x, y, alpha = 1, scale
 }
 
 // view = {x, y, w, h}: den del av rummet som visas. Canvas har view-storlek.
-export function drawRoom(ctx, project, room, instances, view) {
+// drawInst(ctx, inst): körs per instans; returnerar sant om den ritat själv (GM:s draw-händelse).
+export function drawRoom(ctx, project, room, instances, view, drawInst) {
   ctx.save();
   ctx.translate(-view.x, -view.y);
   if (room.draw_color) {
@@ -59,6 +60,7 @@ export function drawRoom(ctx, project, room, instances, view) {
       }
     } else {
       const i = it.inst;
+      if (drawInst && drawInst(ctx, i)) continue;  // objektet har en draw-händelse
       drawSprite(ctx, project, i.sprite_index, i.image_index, i.x, i.y, i.image_alpha ?? 1, i.image_scale ?? 1);
     }
   }

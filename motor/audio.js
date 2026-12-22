@@ -28,7 +28,18 @@ export class Audio {
   async load() {
     this.ac = new (window.AudioContext || window.webkitAudioContext)();
     this.master = this.ac.createGain();
-    this.master.gain.value = 0.8;
+    // Tyst läge för automatiska tester: ?tyst=1 eller localStorage 'cg:tyst' = '1'.
+    let tyst = false;
+    try { tyst = new URLSearchParams(location.search).get('tyst') === '1' || localStorage.getItem('cg:tyst') === '1'; } catch {}
+    this.tyst = tyst;
+    // Volym (0–1) och mute sparas i webbläsaren och gäller alla spel (knappen i spel.html, 2026-12-22).
+    this.volym = 1; this.mute = false;
+    try {
+      const v = parseFloat(localStorage.getItem('cg:volym'));
+      if (v >= 0 && v <= 1) this.volym = v;
+      this.mute = localStorage.getItem('cg:mute') === '1';
+    } catch {}
+    this.setVolym(this.volym, this.mute);
     this.master.connect(this.ac.destination);
     const jobs = [];
     for (const s of this.project.sounds) {
@@ -40,6 +51,14 @@ export class Audio {
       }).catch((e) => console.warn('[ljud] kunde inte ladda', s.file, e)));
     }
     await Promise.all(jobs);
+  }
+
+  setVolym(volym, mute) {
+    this.volym = Math.max(0, Math.min(1, volym)); this.mute = !!mute;
+    // kvadraten: reglaget känns jämnt för örat
+    this.master.gain.value = this.tyst || this.mute ? 0 : 0.8 * this.volym * this.volym;
+    if (this.tyst) return;
+    try { localStorage.setItem('cg:volym', String(this.volym)); localStorage.setItem('cg:mute', this.mute ? '1' : '0'); } catch {}
   }
 
   // Webbläsare kräver ett klick eller tangenttryck innan ljud får spelas.
@@ -59,7 +78,7 @@ export class Audio {
     }
     if (this.midis[id]) {
       this.stop(id);
-      const p = new MidiPlayer(this.ac, this.master, this.midis[id], loop);
+      const p = new MidiPlayer(this.ac, this.master, this.midis[id], loop, this.project.sounds[id]?.midi);
       p.start();
       this.playing.set(id, [p]);
       return;

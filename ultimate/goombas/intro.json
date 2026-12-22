@@ -1,0 +1,1948 @@
+{
+ "vy": [
+  700,
+  500
+ ],
+ "start_text": "GOOMBAS ADVENTURE - ULTIMATE",
+ "start_tangent": "TRYCK PÅ EN KNAPP",
+ "start_touch": "TRYCK FÖR ATT BÖRJA",
+ "etikett": "INTRO",
+ "hoppa_text": "ESC / ENTER: HOPPA ÖVER",
+ "hoppa_knapp": "HOPPA ÖVER >>",
+ "steg": [
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 0
+  },
+  {
+   "musik": "classicmusic"
+  },
+  {
+   "figur": "g1",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 170,
+   "y": 480
+  },
+  {
+   "patrull": "g1",
+   "fran": 130,
+   "till": 260,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "figur": "g2",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 340,
+   "y": 480
+  },
+  {
+   "patrull": "g2",
+   "fran": 300,
+   "till": 420,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "figur": "g3",
+   "sprite": "Goomba_go2",
+   "anim": 14,
+   "x": 500,
+   "y": 480
+  },
+  {
+   "patrull": "g3",
+   "fran": 450,
+   "till": 530,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "figur": "g4",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 590,
+   "y": 480
+  },
+  {
+   "patrull": "g4",
+   "fran": 570,
+   "till": 640,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "ljus": 1.5,
+   "samtidigt": true
+  },
+  {
+   "kamera": {
+    "x": 120,
+    "tid": 6
+   },
+   "samtidigt": true
+  },
+  {
+   "vanta": 1
+  },
+  {
+   "text": "Så länge någon kan minnas har goombas bara velat leva i fred.",
+   "tid": 2.5
+  },
+  {
+   "text": "Men Svampriket hade andra planer.",
+   "tid": 0.5
+  },
+  {
+   "figur": "m",
+   "sprite": "mario_liten_hopp_h",
+   "x": 60,
+   "y": 480
+  },
+  {
+   "ljud": "oldjumpsound"
+  },
+  {
+   "flytta": "m",
+   "y": 462,
+   "tid": 0.7,
+   "hopp": 120,
+   "till": "g1",
+   "dx": 1
+  },
+  {
+   "ljud": "tramp"
+  },
+  {
+   "vand": "g1"
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_fall_h"
+  },
+  {
+   "flytta": "m",
+   "y": 462,
+   "tid": 0.45,
+   "hopp": 70,
+   "till": "g2",
+   "dx": 1
+  },
+  {
+   "ljud": "tramp"
+  },
+  {
+   "vand": "g2"
+  },
+  {
+   "flytta": "m",
+   "y": 462,
+   "tid": 0.45,
+   "hopp": 70,
+   "till": "g3",
+   "dx": 1
+  },
+  {
+   "ljud": "tramp"
+  },
+  {
+   "vand": "g3"
+  },
+  {
+   "flytta": "m",
+   "y": 462,
+   "tid": 0.45,
+   "hopp": 70,
+   "till": "g4",
+   "dx": 1
+  },
+  {
+   "ljud": "tramp"
+  },
+  {
+   "vand": "g4"
+  },
+  {
+   "flytta": "m",
+   "x": 652,
+   "y": 480,
+   "tid": 0.45,
+   "hopp": 50
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_seger_h"
+  },
+  {
+   "bubbla": "m",
+   "text": "Wahoo!",
+   "tid": 1.4
+  },
+  {
+   "vanta": 0.3
+  },
+  {
+   "svart": 0.4
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "m"
+  },
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 3200,
+   "kamera_y": 250,
+   "zoom": 2
+  },
+  {
+   "figur": "g5",
+   "sprite": "Goomba_stay",
+   "x": 3410,
+   "y": 480
+  },
+  {
+   "figur": "g6",
+   "sprite": "Goomba_stay",
+   "x": 3440,
+   "y": 480
+  },
+  {
+   "figur": "g7",
+   "sprite": "Goomba_stay",
+   "x": 3470,
+   "y": 480
+  },
+  {
+   "figur": "mynt3",
+   "sprite": "Coin",
+   "anim": 12,
+   "x": 3397,
+   "y": 480,
+   "djup": -1
+  },
+  {
+   "figur": "mynt1",
+   "sprite": "Coin",
+   "anim": 12,
+   "x": 3427,
+   "y": 480,
+   "djup": -1
+  },
+  {
+   "figur": "mynt2",
+   "sprite": "Coin",
+   "anim": 12,
+   "x": 3457,
+   "y": 480,
+   "djup": -1
+  },
+  {
+   "figur": "v1",
+   "sprite": "ToadVakt2",
+   "anim": 8,
+   "x": 3172,
+   "y": 480
+  },
+  {
+   "figur": "v3",
+   "sprite": "ToadVakt",
+   "anim": 8,
+   "x": 3560,
+   "y": 480
+  },
+  {
+   "ljus": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "v1",
+   "x": 3262,
+   "tid": 1.1,
+   "samtidigt": true
+  },
+  {
+   "flytta": "v3",
+   "x": 3510,
+   "tid": 1.1
+  },
+  {
+   "byt": "v1",
+   "sprite": "ToadVakt2",
+   "anim": 0
+  },
+  {
+   "byt": "v3",
+   "sprite": "ToadVakt",
+   "anim": 0
+  },
+  {
+   "darra": [
+    "g5",
+    "g6",
+    "g7"
+   ],
+   "tid": 0.6,
+   "samtidigt": true
+  },
+  {
+   "bubbla": "v1",
+   "text": "Order från\nslottet!",
+   "tid": 1.1
+  },
+  {
+   "byt": "v3",
+   "sprite": "ToadVaktStot2",
+   "anim": 0
+  },
+  {
+   "flytta": "v3",
+   "x": 3514,
+   "tid": 0.03
+  },
+  {
+   "figur": "t1",
+   "sprite": "Toad2",
+   "anim": 8,
+   "x": 3172,
+   "y": 480
+  },
+  {
+   "figur": "t2",
+   "sprite": "Toad",
+   "anim": 8,
+   "x": 3560,
+   "y": 480
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "flytta": "t1",
+   "x": 3380,
+   "y": 480,
+   "tid": 0.7,
+   "hopp": 30,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t2",
+   "x": 3488,
+   "y": 480,
+   "tid": 0.7,
+   "hopp": 30
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "flytta": "mynt3",
+   "x": 3381,
+   "y": 466,
+   "tid": 0.3,
+   "hopp": 12,
+   "samtidigt": true
+  },
+  {
+   "flytta": "mynt2",
+   "x": 3488,
+   "y": 466,
+   "tid": 0.3,
+   "hopp": 16
+  },
+  {
+   "folj": "mynt3",
+   "efter": "t1",
+   "dx": 1,
+   "dy": -14
+  },
+  {
+   "folj": "mynt2",
+   "efter": "t2",
+   "dx": 0,
+   "dy": -14
+  },
+  {
+   "darra": [
+    "g5",
+    "g6",
+    "g7"
+   ],
+   "tid": 0.5,
+   "samtidigt": true
+  },
+  {
+   "byt": "t1",
+   "sprite": "Toad",
+   "anim": 8
+  },
+  {
+   "flytta": "t2",
+   "x": 3377,
+   "y": 480,
+   "tid": 1,
+   "hopp": 30,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t1",
+   "x": 3345,
+   "tid": 0.4
+  },
+  {
+   "byt": "t1",
+   "sprite": "Toad",
+   "anim": 0
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.36,
+   "hopp": 14,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.18
+  },
+  {
+   "ta_bort": "mynt3"
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3344,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "vanta": 0.1
+  },
+  {
+   "byt": "t2",
+   "sprite": "Toad",
+   "anim": 0
+  },
+  {
+   "flytta": "t2",
+   "y": 480,
+   "tid": 0.36,
+   "hopp": 14,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.18
+  },
+  {
+   "ta_bort": "mynt2"
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3376,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "byt": "t1",
+   "sprite": "Toad2",
+   "anim": 8
+  },
+  {
+   "flytta": "t1",
+   "x": 3394,
+   "tid": 0.3
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "flytta": "mynt1",
+   "x": 3395,
+   "y": 466,
+   "tid": 0.35,
+   "hopp": 18
+  },
+  {
+   "folj": "mynt1",
+   "efter": "t1",
+   "dx": 1,
+   "dy": -14
+  },
+  {
+   "byt": "t1",
+   "sprite": "Toad",
+   "anim": 8
+  },
+  {
+   "darra": "g6",
+   "tid": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t1",
+   "x": 3361,
+   "tid": 0.3
+  },
+  {
+   "byt": "t1",
+   "sprite": "Toad",
+   "anim": 0
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.36,
+   "hopp": 14,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.18
+  },
+  {
+   "ta_bort": "mynt1"
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3360,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "byt": "v3",
+   "sprite": "ToadVakt",
+   "anim": 0
+  },
+  {
+   "flytta": "v3",
+   "x": 3510,
+   "tid": 0.03
+  },
+  {
+   "bubbla": "t2",
+   "text": "Blocken måste\nvara fulla när\nMario kommer.",
+   "tid": 2.4,
+   "samtidigt": true
+  },
+  {
+   "darra": [
+    "g5",
+    "g6",
+    "g7"
+   ],
+   "tid": 1.6,
+   "samtidigt": true
+  },
+  {
+   "text": "Varje mynt de ägde hamnade i ett ?-block, och väntade på Mario.",
+   "tid": 1
+  },
+  {
+   "svart": 0.4
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "*"
+  },
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 3200,
+   "kamera_y": 250,
+   "zoom": 2
+  },
+  {
+   "figur": "p1",
+   "sprite": "Goomba_stay",
+   "x": 3248,
+   "y": 494,
+   "klipp_y": 466
+  },
+  {
+   "figur": "p2",
+   "sprite": "Goomba_stay",
+   "x": 3262,
+   "y": 494,
+   "klipp_y": 466
+  },
+  {
+   "figur": "p3",
+   "sprite": "Goomba_stay",
+   "x": 3276,
+   "y": 494,
+   "klipp_y": 466
+  },
+  {
+   "figur": "v1",
+   "sprite": "ToadVakt",
+   "x": 3430,
+   "y": 480
+  },
+  {
+   "figur": "v3",
+   "sprite": "ToadVakt",
+   "x": 3456,
+   "y": 480
+  },
+  {
+   "figur": "t1",
+   "sprite": "Toad",
+   "x": 3484,
+   "y": 480
+  },
+  {
+   "figur": "t2",
+   "sprite": "Toad",
+   "x": 3506,
+   "y": 480
+  },
+  {
+   "figur": "m",
+   "sprite": "mario_liten_ga_h",
+   "anim": 10,
+   "x": 3172,
+   "y": 480,
+   "djup": -1
+  },
+  {
+   "ljus": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "m",
+   "x": 3343,
+   "tid": 1
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_hopp_h"
+  },
+  {
+   "flytta": "m",
+   "x": 3343,
+   "y": 480,
+   "tid": 0.26,
+   "hopp": 11,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3344,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "sprite": "Dud_block",
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "figur": "c1",
+   "sprite": "Coinfly",
+   "anim": 15,
+   "x": 3345,
+   "y": 432,
+   "djup": -2
+  },
+  {
+   "flytta": "c1",
+   "y": 426,
+   "tid": 0.3,
+   "hopp": 10,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_hopp_h"
+  },
+  {
+   "flytta": "m",
+   "x": 3359,
+   "y": 480,
+   "tid": 0.26,
+   "hopp": 11,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3360,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "sprite": "Dud_block",
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "figur": "c2",
+   "sprite": "Coinfly",
+   "anim": 15,
+   "x": 3361,
+   "y": 432,
+   "djup": -2
+  },
+  {
+   "flytta": "c2",
+   "y": 426,
+   "tid": 0.3,
+   "hopp": 10,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "ta_bort": "c1"
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_hopp_h"
+  },
+  {
+   "flytta": "m",
+   "x": 3375,
+   "y": 480,
+   "tid": 0.26,
+   "hopp": 11,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "studsa": "Coin_block",
+   "x": 3376,
+   "y": 432,
+   "hojd": 4,
+   "tid": 0.2,
+   "sprite": "Dud_block",
+   "samtidigt": true
+  },
+  {
+   "ljud": "Grab_coin"
+  },
+  {
+   "figur": "c3",
+   "sprite": "Coinfly",
+   "anim": 15,
+   "x": 3377,
+   "y": 432,
+   "djup": -2
+  },
+  {
+   "flytta": "c3",
+   "y": 426,
+   "tid": 0.3,
+   "hopp": 10,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.13
+  },
+  {
+   "ta_bort": "c2"
+  },
+  {
+   "vanta": 0.05
+  },
+  {
+   "ta_bort": "c3"
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_ga_h",
+   "anim": 10
+  },
+  {
+   "flytta": "m",
+   "x": 3400,
+   "tid": 0.4
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_seger_h"
+  },
+  {
+   "bubbla": "m",
+   "text": "Wahoo!",
+   "tid": 1.3,
+   "samtidigt": true
+  },
+  {
+   "flytta": "v1",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "v3",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t2",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.36
+  },
+  {
+   "flytta": "v1",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "v3",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t2",
+   "y": 480,
+   "tid": 0.3,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.36
+  },
+  {
+   "flytta": "p1",
+   "y": 476,
+   "tid": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "p2",
+   "y": 476,
+   "tid": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "p3",
+   "y": 476,
+   "tid": 0.4,
+   "samtidigt": true
+  },
+  {
+   "text": "Och Mario tog dem utan att fråga var de kom ifrån.",
+   "tid": 1.4
+  },
+  {
+   "svart": 0.4
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "*"
+  },
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Pknapp",
+    "Bounce2",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 2370,
+   "kamera_y": 250,
+   "zoom": 2
+  },
+  {
+   "skylt": "s1",
+   "text": "100 POÄNG\nPER GOOMBA",
+   "x": 2470,
+   "y": 540,
+   "hojd": 30,
+   "klipp_y": 480
+  },
+  {
+   "figur": "t1",
+   "sprite": "Toad2",
+   "x": 2412,
+   "y": 480
+  },
+  {
+   "figur": "t2",
+   "sprite": "Toad",
+   "x": 2690,
+   "y": 480
+  },
+  {
+   "figur": "g",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 2600,
+   "y": 480
+  },
+  {
+   "patrull": "g",
+   "fran": 2578,
+   "till": 2640,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "ljus": 0.4
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.25,
+   "hopp": 8,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.12
+  },
+  {
+   "ljud": "bump"
+  },
+  {
+   "flytta": "s1",
+   "y": 510,
+   "tid": 0.12
+  },
+  {
+   "vanta": 0.15
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.25,
+   "hopp": 8,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.12
+  },
+  {
+   "ljud": "bump"
+  },
+  {
+   "flytta": "s1",
+   "y": 480,
+   "tid": 0.12
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "figur": "m",
+   "sprite": "mario_liten_ga_h",
+   "anim": 10,
+   "x": 2345,
+   "y": 480,
+   "djup": -1
+  },
+  {
+   "flytta": "m",
+   "x": 2536,
+   "tid": 1.3
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_sta_v"
+  },
+  {
+   "bubbla": "m",
+   "text": "Hmm...",
+   "tid": 0.9
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_sta_h"
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_hopp_h"
+  },
+  {
+   "ljud": "oldjumpsound"
+  },
+  {
+   "flytta": "m",
+   "y": 462,
+   "tid": 0.5,
+   "hopp": 40,
+   "till": "g",
+   "dx": 1
+  },
+  {
+   "ljud": "tramp"
+  },
+  {
+   "poang": "100",
+   "vid": "g",
+   "dy": -14
+  },
+  {
+   "platta": "g",
+   "samtidigt": true
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_fall_h"
+  },
+  {
+   "flytta": "m",
+   "y": 480,
+   "tid": 0.15
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_liten_seger_h"
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.28,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t2",
+   "y": 480,
+   "tid": 0.28,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.32
+  },
+  {
+   "flytta": "t1",
+   "y": 480,
+   "tid": 0.28,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t2",
+   "y": 480,
+   "tid": 0.28,
+   "hopp": 6,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.32
+  },
+  {
+   "text": "Varje goomba var värd 100 poäng. Ingen frågade vad goombasen tyckte.",
+   "tid": 1.4
+  },
+  {
+   "svart": 0.4
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "*"
+  },
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 165,
+   "kamera_y": 250,
+   "zoom": 2
+  },
+  {
+   "figur": "m",
+   "sprite": "mario_liten_sta_h",
+   "x": 205,
+   "y": 480
+  },
+  {
+   "figur": "t",
+   "sprite": "Toad2",
+   "anim": 8,
+   "x": 250,
+   "y": 480
+  },
+  {
+   "figur": "g",
+   "sprite": "Goomba_go2",
+   "anim": 14,
+   "x": 545,
+   "y": 480
+  },
+  {
+   "ljus": 0.4,
+   "samtidigt": true
+  },
+  {
+   "flytta": "g",
+   "x": 372,
+   "tid": 2.6,
+   "samtidigt": true
+  },
+  {
+   "flytta": "t",
+   "x": 321,
+   "tid": 0.45
+  },
+  {
+   "byt": "t",
+   "sprite": "Toad2",
+   "anim": 0
+  },
+  {
+   "ljud": "toadhopp"
+  },
+  {
+   "flytta": "t",
+   "y": 480,
+   "tid": 0.4,
+   "hopp": 44,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "studsa": "Flower_block",
+   "x": 320,
+   "y": 400,
+   "hojd": 4,
+   "tid": 0.2,
+   "sprite": "Dud_block",
+   "samtidigt": true
+  },
+  {
+   "ljud": "spira"
+  },
+  {
+   "figur": "svamp",
+   "sprite": "spr_Supersvamp",
+   "x": 321,
+   "y": 417,
+   "klipp_y": 401,
+   "djup": 1
+  },
+  {
+   "vanta": 0.2
+  },
+  {
+   "byt": "t",
+   "sprite": "Toad",
+   "anim": 8
+  },
+  {
+   "flytta": "t",
+   "x": 282,
+   "tid": 0.3,
+   "samtidigt": true
+  },
+  {
+   "flytta": "svamp",
+   "y": 401,
+   "tid": 0.8
+  },
+  {
+   "byt": "svamp",
+   "sprite": "spr_Supersvamp",
+   "klipp_y": null
+  },
+  {
+   "flytta": "svamp",
+   "x": 338,
+   "tid": 0.25
+  },
+  {
+   "flytta": "svamp",
+   "x": 352,
+   "y": 480,
+   "tid": 0.3
+  },
+  {
+   "byt": "g",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "bubbla": "g",
+   "text": "Snif snif?",
+   "tid": 0.9
+  },
+  {
+   "byt": "t",
+   "sprite": "Toad2",
+   "anim": 8
+  },
+  {
+   "flytta": "t",
+   "x": 338,
+   "y": 480,
+   "tid": 0.35,
+   "hopp": 16
+  },
+  {
+   "folj": "svamp",
+   "efter": "t",
+   "dx": 0,
+   "dy": -18
+  },
+  {
+   "bubbla": "g",
+   "text": "!",
+   "tid": 0.6,
+   "samtidigt": true
+  },
+  {
+   "darra": "g",
+   "tid": 0.6,
+   "samtidigt": true
+  },
+  {
+   "byt": "t",
+   "sprite": "Toad",
+   "anim": 8
+  },
+  {
+   "flytta": "t",
+   "x": 228,
+   "y": 480,
+   "tid": 0.6,
+   "hopp": 14
+  },
+  {
+   "folj": "svamp",
+   "efter": null
+  },
+  {
+   "flytta": "svamp",
+   "x": 207,
+   "y": 471,
+   "tid": 0.25,
+   "hopp": 10
+  },
+  {
+   "ta_bort": "svamp"
+  },
+  {
+   "ljud": "powerup"
+  },
+  {
+   "byt": "m",
+   "sprite": [
+    "mario_liten_sta_h",
+    "mario_vaxer_h",
+    "mario_liten_sta_h",
+    "mario_vaxer_h",
+    "mario_liten_sta_h",
+    "mario_vaxer_h",
+    "mario_sta_h",
+    "mario_vaxer_h",
+    "mario_sta_h",
+    "mario_vaxer_h",
+    "mario_sta_h"
+   ],
+   "anim": 11
+  },
+  {
+   "vanta": 0.99
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_sta_h"
+  },
+  {
+   "vanta": 0.35
+  },
+  {
+   "byt": "m",
+   "sprite": "mario_seger_h"
+  },
+  {
+   "bubbla": "m",
+   "text": "Wahoo!",
+   "tid": 1.3,
+   "samtidigt": true
+  },
+  {
+   "darra": "g",
+   "tid": 1.2,
+   "samtidigt": true
+  },
+  {
+   "text": "Allt som växte i Svampriket gick till Mario.",
+   "tid": 1.5
+  },
+  {
+   "svart": 0.6
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "*"
+  },
+  {
+   "musik": null
+  },
+  {
+   "rum": "Underground",
+   "dolj": [
+    "Goomba_go",
+    "Coin",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ]
+  },
+  {
+   "figur": "w1",
+   "sprite": "Goomba_go1",
+   "x": 150,
+   "y": 480,
+   "anim": 14
+  },
+  {
+   "figur": "s1",
+   "sprite": "Goomba_stay",
+   "x": 190,
+   "y": 480
+  },
+  {
+   "figur": "s2",
+   "sprite": "Goomba_stay",
+   "x": 213,
+   "y": 480
+  },
+  {
+   "figur": "z1",
+   "sprite": "Goomba_stay",
+   "x": 270,
+   "y": 480
+  },
+  {
+   "figur": "w2",
+   "sprite": "Goomba_go1",
+   "x": 330,
+   "y": 480,
+   "anim": 14
+  },
+  {
+   "figur": "s3",
+   "sprite": "Goomba_stay",
+   "x": 360,
+   "y": 480
+  },
+  {
+   "figur": "s4",
+   "sprite": "Goomba_stay",
+   "x": 385,
+   "y": 480
+  },
+  {
+   "figur": "s5",
+   "sprite": "Goomba_stay",
+   "x": 410,
+   "y": 480
+  },
+  {
+   "figur": "s6",
+   "sprite": "Goomba_stay",
+   "x": 470,
+   "y": 480
+  },
+  {
+   "figur": "b1",
+   "sprite": "Goomba_stay",
+   "x": 560,
+   "y": 480
+  },
+  {
+   "figur": "b2",
+   "sprite": "Goomba_stay",
+   "x": 600,
+   "y": 480
+  },
+  {
+   "figur": "b3",
+   "sprite": "Goomba_stay",
+   "x": 650,
+   "y": 480
+  },
+  {
+   "figur": "l1",
+   "sprite": "Goomba_stay",
+   "x": 56,
+   "y": 416
+  },
+  {
+   "figur": "l2",
+   "sprite": "Goomba_stay",
+   "x": 80,
+   "y": 368
+  },
+  {
+   "figur": "l3",
+   "sprite": "Goomba_stay",
+   "x": 40,
+   "y": 304
+  },
+  {
+   "figur": "l4",
+   "sprite": "Goomba_stay",
+   "x": 72,
+   "y": 304
+  },
+  {
+   "figur": "l5",
+   "sprite": "Goomba_stay",
+   "x": 60,
+   "y": 224
+  },
+  {
+   "figur": "p1",
+   "sprite": "Goomba_stay",
+   "x": 560,
+   "y": 400
+  },
+  {
+   "figur": "p2",
+   "sprite": "Goomba_stay",
+   "x": 620,
+   "y": 400
+  },
+  {
+   "figur": "r1",
+   "sprite": "Goomba_stay",
+   "x": 538,
+   "y": 288
+  },
+  {
+   "figur": "r2",
+   "sprite": "Goomba_stay",
+   "x": 655,
+   "y": 336
+  },
+  {
+   "figur": "r3",
+   "sprite": "Goomba_stay",
+   "x": 650,
+   "y": 224
+  },
+  {
+   "figur": "r4",
+   "sprite": "Goomba_stay",
+   "x": 545,
+   "y": 160
+  },
+  {
+   "figur": "d1",
+   "sprite": "Goomba_stay",
+   "x": 205,
+   "y": 144
+  },
+  {
+   "figur": "d2",
+   "sprite": "Goomba_stay",
+   "x": 262,
+   "y": 144
+  },
+  {
+   "patrull": "w1",
+   "fran": 130,
+   "till": 245,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "patrull": "w2",
+   "fran": 300,
+   "till": 460,
+   "fart": 1,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "byt": "w2",
+   "sprite": "Goomba_go2",
+   "anim": 14
+  },
+  {
+   "figur": "p1",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 560,
+   "y": 400
+  },
+  {
+   "patrull": "p1",
+   "fran": 535,
+   "till": 665,
+   "fart": 0.7,
+   "h": "Goomba_go1",
+   "v": "Goomba_go2"
+  },
+  {
+   "ljus": 0.8,
+   "samtidigt": true
+  },
+  {
+   "bubbla": "z1",
+   "text": "Zzz",
+   "tid": 3,
+   "samtidigt": true
+  },
+  {
+   "bubbla": "b2",
+   "text": "Zzz",
+   "tid": 3,
+   "samtidigt": true
+  },
+  {
+   "bubbla": "s1",
+   "text": "...",
+   "tid": 1.6,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.4
+  },
+  {
+   "text": "De som överlevde gömde sig under jorden, rädda för varje steg där uppe.",
+   "tid": 0.5,
+   "samtidigt": true
+  },
+  {
+   "vanta": 1.4
+  },
+  {
+   "bubbla": "s2",
+   "text": "Schh!",
+   "tid": 1,
+   "samtidigt": true
+  },
+  {
+   "vanta": 0.5
+  },
+  {
+   "ljud": "bump"
+  },
+  {
+   "skaka": 0.25,
+   "styrka": 3
+  },
+  {
+   "darra": "*",
+   "tid": 0.6
+  },
+  {
+   "vanta": 0.4
+  },
+  {
+   "ljud": "bump"
+  },
+  {
+   "skaka": 0.25,
+   "styrka": 3
+  },
+  {
+   "stoppa": [
+    "w1",
+    "w2",
+    "p1"
+   ]
+  },
+  {
+   "byt": "w1",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "byt": "w2",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "byt": "p1",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "bubbla": "b1",
+   "text": "!",
+   "tid": 0.8,
+   "samtidigt": true
+  },
+  {
+   "darra": "*",
+   "tid": 0.8
+  },
+  {
+   "vanta": 1
+  },
+  {
+   "kamera": {
+    "x": 225,
+    "y": 250,
+    "zoom": 2,
+    "tid": 1.2
+   }
+  },
+  {
+   "byt": "s4",
+   "sprite": "Goomba_go1",
+   "anim": 14
+  },
+  {
+   "flytta": "s4",
+   "x": 385,
+   "y": 480,
+   "tid": 0.45,
+   "hopp": 22
+  },
+  {
+   "vanta": 0.1
+  },
+  {
+   "byt": "s4",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "ljud": "kontroll"
+  },
+  {
+   "bubbla": "s4",
+   "text": "!",
+   "tid": 1
+  },
+  {
+   "text": "Tills en goomba sa: NU RÄCKER DET.",
+   "tid": 1.8
+  },
+  {
+   "svart": 0.6
+  },
+  {
+   "text": null
+  },
+  {
+   "ta_bort": "*"
+  },
+  {
+   "rum": "Bana1",
+   "dolj": [
+    "Toad",
+    "Goomba_go",
+    "Kontroll",
+    "Gul_toad",
+    "Bla_toad",
+    "Toad_vakt",
+    "Kastar_toad",
+    "Skold_toad",
+    "Flyg_toad",
+    "Gruv_toad",
+    "Gammel_toad",
+    "Moln_toad",
+    "Jatte_toad",
+    "Rull_toad",
+    "Grav_toad",
+    "Mur_toad",
+    "Tjuv_toad",
+    "Bomb_toad",
+    "Lakar_toad",
+    "Trampolin_toad",
+    "Block_gomd",
+    "Block_toad",
+    "Magnet_toad",
+    "Frys_toad",
+    "Dammsugar_toad",
+    "Ntoad_faller",
+    "Hejagoomba"
+   ],
+   "kamera_x": 0,
+   "kamera_y": 250,
+   "zoom": 2
+  },
+  {
+   "figur": "gg",
+   "sprite": "Goomba_go1",
+   "anim": 14,
+   "x": 8,
+   "y": 480,
+   "klipp_x": 32
+  },
+  {
+   "ljus": 0.6
+  },
+  {
+   "vanta": 0.3
+  },
+  {
+   "ljud": "ror"
+  },
+  {
+   "flytta": "gg",
+   "x": 32,
+   "tid": 1.4
+  },
+  {
+   "byt": "gg",
+   "sprite": "Goomba_stay",
+   "klipp_x": null
+  },
+  {
+   "vanta": 0.6
+  },
+  {
+   "byt": "gg",
+   "sprite": "Goomba_stay"
+  },
+  {
+   "vanta": 0.3
+  },
+  {
+   "kamera": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1,
+    "tid": 2
+   }
+  },
+  {
+   "text": "\"Jag går till slottet. Jag ska stoppa Mario.\"",
+   "tid": 2.2
+  },
+  {
+   "text": null
+  },
+  {
+   "titel": "GOOMBAS ADVENTURE",
+   "under": "ULTIMATE",
+   "ljud": "Grab_coin"
+  }
+ ]
+}

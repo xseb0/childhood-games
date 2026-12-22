@@ -9,6 +9,7 @@ import { ACTIONS } from './actions.js';
 const EV = { create: 0, destroy: 1, alarm: 2, step: 3, collision: 4, keyboard: 5, mouse: 6,
   other: 7, draw: 8, keypress: 9, keyrelease: 10 };
 const EV_NAMES = Object.keys(EV);
+const FROZEN_EV = new Set([EV.alarm, EV.step, EV.collision, EV.keyboard, EV.mouse, EV.keypress, EV.keyrelease]);
 
 export const CONSTANTS = {
   true: 1, false: 0, pi: Math.PI, self: -1, other: -2, all: -3, noone: -4, global: -5,
@@ -21,6 +22,12 @@ export const CONSTANTS = {
   vk_f11: 122, vk_f12: 123, vk_numpad0: 96,
   c_black: 0, c_white: 0xffffff, c_red: 0x0000ff, c_green: 0x008000, c_blue: 0xff0000,
   c_yellow: 0x00ffff, c_gray: 0x808080, c_aqua: 0xffff00, c_lime: 0x00ff00,
+  c_orange: 0x40a0ff, c_silver: 0xc0c0c0, c_dkgray: 0x404040, c_ltgray: 0xc0c0c0, c_maroon: 0x000080,
+  c_navy: 0x800000, c_olive: 0x008080, c_purple: 0x800080, c_teal: 0x808000, c_fuchsia: 0xff00ff,
+  fa_left: 0, fa_center: 1, fa_right: 2, fa_top: 0, fa_middle: 1, fa_bottom: 2,
+  // händelsetyper för event_perform (samma nummer som EV och GM)
+  ev_create: 0, ev_destroy: 1, ev_alarm: 2, ev_step: 3, ev_collision: 4, ev_keyboard: 5, ev_mouse: 6,
+  ev_other: 7, ev_draw: 8, ev_keypress: 9, ev_keyrelease: 10,
 };
 
 const INSTANCE_BUILTINS = new Set(['x', 'y', 'xprevious', 'yprevious', 'xstart', 'ystart',
@@ -106,6 +113,9 @@ export class Game {
     this.instances = [];
     this.sceneChange = null;
     this.frozenUntil = 0;  // action_sleep: ingen logik och ingen ny bild före denna tid
+    // game_freeze_except(obj): bara instanser av obj lever (steg, alarm, krockar, tangenter, rörelse,
+    // animation); allt annat står still men ritas. Ultimate: dödsanimationen. -1 = av. Nollas vid rumsbyte.
+    this.frys = -1;
     this.modal = false;    // meddelanderuta öppen
     this.stepCount = 0;
   }
@@ -129,6 +139,7 @@ export class Game {
     for (const spr of this.project.sprites) {
       if (!spr) continue;
       spr.number = spr.frames.length;
+      if (spr.autobbox) this.measureSprite(spr);  // nya sprites (Ultimate): mått från bilderna
       if (!spr.precise || !spr.images.length) { spr.mask = null; continue; }
       const w = spr.width, h = spr.height;
       const mask = new Uint8Array(w * h);
@@ -144,6 +155,28 @@ export class Game {
       }
       spr.mask = mask;  // GM5: en mask för alla bildrutor (union)
     }
+  }
+
+  measureSprite(spr) {
+    const imgs = spr.images.filter(Boolean);
+    if (!imgs.length) return;
+    const w = (spr.width = Math.max(...imgs.map((i) => i.width)));
+    const h = (spr.height = Math.max(...imgs.map((i) => i.height)));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    let l = w, r = -1, t = h, b = -1;
+    for (const img of imgs) {
+      g.clearRect(0, 0, w, h);
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (d[(y * w + x) * 4 + 3] === 0) continue;
+        if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y;
+      }
+    }
+    if (r < 0) { l = 0; r = w - 1; t = 0; b = h - 1; }
+    Object.assign(spr, { bbox_left: l, bbox_right: r, bbox_top: t, bbox_bottom: b });
   }
 
   // ---------- kompilering ----------
@@ -260,7 +293,9 @@ export class Game {
       else list = this.instancesOf(target);
       let result = list.length > 0;
       for (const inst of list) {
-        if (inst.deleted) continue;
+        // GM kör resten av händelsen även efter att instansen tagit bort sig själv (t.ex. Brick:
+        // kill_object och sedan ljud). Bara andra mål hoppas över när de är borttagna.
+        if (inst.deleted && target !== -1) continue;
         const sub = target === -1 ? ctx : { ...ctx, self: inst, other: ctx.self, locals: {} };
         const r = truthy(body(sub) ?? 0);
         if (!r) result = false;
@@ -307,11 +342,23 @@ export class Game {
   }
   event(inst, type, sub, other) {
     if (inst.deleted) return;
+    if (this.frys >= 0 && inst.object_index !== this.frys && FROZEN_EV.has(type)) return;
     const e = this.events[inst.object_index];
     const fn = e && e[type] && e[type][sub];
     if (!fn) return;
     const ctx = { self: inst, other: other || inst, game: this, locals: Object.create(null), args: [] };
     try { fn(ctx); } catch (err) { this.reportError(err, `${this.project.objects[inst.object_index].name} ${EV_NAMES[type]} ${sub}`); }
+  }
+  // GM: har objektet en draw-händelse ritas spriten inte automatiskt; händelsen ritar själv.
+  // dc är ritläget för draw_*-funktionerna och finns bara medan händelsen körs.
+  drawEvent(c, inst) {
+    if (!this.hasEvent(inst.object_index, EV.draw, 0)) return false;
+    this.dc = { ctx: c, color: 0, alpha: 1, halign: 0, valign: 0, scale: 1 };
+    c.save();
+    this.event(inst, EV.draw, 0, inst);
+    c.restore();
+    this.dc = null;
+    return true;
   }
   eventAll(type, sub) {
     for (const inst of this.instances.slice()) {
@@ -343,6 +390,7 @@ export class Game {
     for (const inst of this.instances) if (!inst.deleted) this.event(inst, EV.other, 3, inst);
     this.instances = [];
     this.globals = Object.create(null);
+    if (this.minne) this.minne.clear();  // nytt spel: inget är taget (se minneLamna)
     this.gameStart = true;
     this.loadRoom(this.project.room_order[0]);
   }
@@ -353,8 +401,10 @@ export class Game {
     // rumsslut för alla
     if (this.roomData) {
       for (const inst of this.instances.slice()) if (!inst.deleted) this.event(inst, EV.other, 5, inst);
+      this.minneLamna();
     }
     this.sceneChange = null;
+    this.frys = -1;
     const keep = this.instances.filter((i) => !i.deleted && i.persistent);
     this.instances = keep;
     this.roomData = room;
@@ -381,9 +431,78 @@ export class Game {
     }
     if (this.gameStart) { this.gameStart = false; this.eventAll(EV.other, 2); }
     if (room._code) this.runCode(room._code, this.instances[0] || null);
+    this.minneAterstall();
     this.eventAll(EV.other, 4);
     this.keys.clear(); this.pressed.clear(); this.released.clear();
     this.updateCaption();
+  }
+
+  // ---------- banans minne (variantens "kom_ihag", Goombas Ultimate 2026-12-22) ----------
+  // Det spelaren använt upp i en bana stannar använt när man kommer tillbaka till ett rum i samma bana (Underground
+  // och tillbaka, hemliga rum via rörvarp, död och kontrollpunkt). Regler i varianten:
+  //   { objekt: ["Coin"] }                                  borta om instansen är förstörd när rummet lämnas
+  //   { objekt: ["Coin_block", ...], blir: "Dud_block" }    förstört och ett Dud_block står på platsen = blir Dud_block
+  //   { objekt: ["Hejagoomba"], nar: "gav", satt: {...} }   variabeln nar sann = variablerna i satt sätts nästa gång
+  // Bara rummets egna instanser (id ur rummet) räknas; fiender, tegel och allt annat kommer tillbaka.
+  // Banan = global.nasta_bana efter rummets skapandekod (sidorum ärver banans, som drakmynten och rörvarpen).
+  // Minnet glöms vid ny bana, nytt spel (restart) och när global.minne_lev sätts till -999 (pausens "Börja om
+  // banan", Provbanans mål).
+  minneRegel(objId) {
+    const lista = this.project.variant?.kom_ihag;
+    if (!lista) return null;
+    if (!this.minneRegler) {
+      this.minneRegler = new Map();
+      const idAv = (n) => this.project.objects.find((o) => o && o.name === n)?.id;
+      for (const r of lista) {
+        const regel = { ...r, blirId: r.blir ? idAv(r.blir) : undefined };
+        for (const n of r.objekt) { const id = idAv(n); if (id !== undefined) this.minneRegler.set(id, regel); }
+      }
+    }
+    return this.minneRegler.get(objId) || null;
+  }
+
+  minneLamna() {
+    if (!this.project.variant?.kom_ihag || !this.roomData || this.instances.length === 0) return;
+    this.minne ||= new Map();
+    const levande = new Map();
+    for (const i of this.instances) if (!i.deleted) levande.set(i.id, i);
+    for (const ri of this.roomData.instances) {
+      const regel = this.minneRegel(ri.object);
+      if (!regel) continue;
+      const key = `${this.roomId}:${ri.id}`, inst = levande.get(ri.id);
+      if (regel.nar) {
+        if (inst && truthy(inst.vars[regel.nar] ?? 0)) this.minne.set(key, { satt: regel.satt || {} });
+      } else if (inst) {
+        // bara bytet till resten räknas: ett mynt som P-knappen gjort till tegel just nu är inte taget
+        if (regel.blirId !== undefined && inst.object_index === regel.blirId) this.minne.set(key, { till: regel.blirId });
+      } else if (regel.blirId !== undefined) {
+        // ?-blocken förstörs och lägger ett Dud_block på sin plats (även när hammaren slår sönder dem)
+        const rest = this.instances.find((i) => !i.deleted && i.object_index === regel.blirId
+          && Math.abs(i.x - ri.x) <= 1 && Math.abs(i.y - ri.y) <= 1);
+        this.minne.set(key, rest ? { till: regel.blirId } : { borta: true });
+      } else this.minne.set(key, { borta: true });
+    }
+  }
+
+  minneAterstall() {
+    if (!this.project.variant?.kom_ihag) return;
+    this.minne ||= new Map();
+    const G = this.globals, lev = G.nasta_bana ?? -100;
+    if (G.minne_lev !== lev) { this.minne.clear(); G.minne_lev = lev; }
+    if (!this.minne.size) return;
+    let borta = false;
+    for (const ri of this.roomData.instances) {
+      const m = this.minne.get(`${this.roomId}:${ri.id}`);
+      if (!m) continue;
+      const inst = this.instances.find((i) => i.id === ri.id && !i.deleted);
+      if (!inst) continue;
+      if (m.borta) { inst.deleted = true; borta = true; }   // tyst: ingen destroy (mynten skulle annars ge mynt)
+      else if (m.till !== undefined) {
+        this.changeInstance(inst, m.till, false);
+        this.event(inst, EV.create, 0, inst);
+      } else if (m.satt) Object.assign(inst.vars, m.satt);   // instansens egna variabler (GML-lokala)
+    }
+    if (borta) this.instances = this.instances.filter((i) => !i.deleted);
   }
 
   runCode(fn, inst) {
@@ -526,6 +645,7 @@ export class Game {
     if (this.sceneChange) return this.endStep();
 
     for (const inst of live()) {  // alarm
+      if (this.frys >= 0 && inst.object_index !== this.frys) continue;  // frysta alarm väntar (annars tappades de: drakmynten blev osynliga efter ett rörvarp)
       for (let n = 0; n < 12; n++) {
         if (inst.deleted) break;
         if (inst.alarm[n] > 0) {
@@ -546,7 +666,8 @@ export class Game {
     this.eventAll(EV.step, 0);  // step
     if (this.sceneChange) return this.endStep();
 
-    for (const inst of live()) {  // friktion och gravitation
+    const levande = () => (this.frys >= 0 ? live().filter((i) => i.object_index === this.frys) : live());
+    for (const inst of levande()) {  // friktion och gravitation
       if (inst.friction !== 0) {
         const s = inst.speed;
         if (s >= 0) inst.speed = inst.friction > s ? 0 : s - inst.friction;
@@ -557,7 +678,7 @@ export class Game {
         inst.setHV(inst.hspeed + Math.cos(r) * inst.gravity, inst.vspeed - Math.sin(r) * inst.gravity);
       }
     }
-    for (const inst of live()) { inst.x += inst.hspeed; inst.y += inst.vspeed; }
+    for (const inst of levande()) { inst.x += inst.hspeed; inst.y += inst.vspeed; }
 
     this.boundEvents();
     if (this.sceneChange) return this.endStep();
@@ -573,6 +694,7 @@ export class Game {
       const spr = inst.sprite;
       const n = spr ? spr.number : 0;
       if (inst.image_single >= 0) { inst.image_index = inst.image_single; continue; }
+      if (this.frys >= 0 && inst.object_index !== this.frys) continue;
       inst.image_index += inst.image_speed;
       if (n > 0 && inst.image_index >= n) {
         inst.image_index -= n;
@@ -661,6 +783,7 @@ export class Game {
     const inst = this.instances.find((i) => !i.deleted && follow.includes(i.object_index));
     if (!inst) return;
     const W = this.roomData.width, H = this.roomData.height;
+    if (this.project.kamera) return this.smoothView(v, inst, W, H);
     let vx = v.x, vy = v.y;
     const ix = Math.round(inst.x), iy = Math.round(inst.y);
     if (ix - vx < v.hborder) vx = ix - v.hborder;
@@ -670,6 +793,27 @@ export class Game {
     if (v.hspeed >= 0) vx = Math.max(v.x - v.hspeed, Math.min(v.x + v.hspeed, vx));
     if (v.vspeed >= 0) vy = Math.max(v.y - v.vspeed, Math.min(v.y + v.vspeed, vy));
     v.x = Math.max(0, Math.min(W - v.w, vx));
+    v.y = Math.max(0, Math.min(H - v.h, vy));
+  }
+
+  // Ultimate: kameran glider mot spelaren och tittar lite framåt i gångriktningen.
+  // { mjuk: andel av avståndet per steg, framfor: px framför, kant: vborder som originalet }.
+  // Räknas en gång per steg (render kan köras oftare än stegen).
+  smoothView(v, inst, W, H) {
+    if (this._camStep === this.stepCount && this._camRoom === this.roomId) return;
+    const first = this._camRoom !== this.roomId;
+    this._camStep = this.stepCount; this._camRoom = this.roomId;
+    const k = this.project.kamera;
+    const dx = inst.x - inst.xprevious;
+    if (first) this._look = 0;
+    else if (Math.abs(dx) > 0.5) this._look += (Math.sign(dx) * (k.framfor ?? 60) - this._look) * 0.06;
+    const tx = inst.x + 12 + this._look - v.w / 2;
+    const vx = first ? tx : v.x + (tx - v.x) * (k.mjuk ?? 0.2);
+    let vy = v.y;
+    const iy = Math.round(inst.y);
+    if (iy - vy < v.vborder) vy = iy - v.vborder;
+    if (vy + v.h - iy < v.vborder) vy = iy + v.vborder - v.h;
+    v.x = Math.round(Math.max(0, Math.min(W - v.w, vx)));
     v.y = Math.max(0, Math.min(H - v.h, vy));
   }
 

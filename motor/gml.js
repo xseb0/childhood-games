@@ -280,7 +280,11 @@ function compileNode(n, rt) {
   switch (n.t) {
     case 'num': { const v = n.v; return () => v; }
     case 'str': { const v = n.v; return () => v; }
-    case 'var': { const name = n.name; return (ctx) => rt.getVar(ctx, name); }
+    case 'var': {
+      // Samma nodtyp används för variabelläsning (n.name) och för deklarationen "var a, b;" (n.names).
+      if (n.names) { const names = n.names; return (ctx) => { for (const nm of names) if (!(nm in ctx.locals)) ctx.locals[nm] = 0; }; }
+      const name = n.name; return (ctx) => rt.getVar(ctx, name);
+    }
     case 'field': {
       const obj = C(n.obj); const name = n.name;
       return (ctx) => rt.getField(ctx, obj(ctx), name);

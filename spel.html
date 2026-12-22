@@ -16,6 +16,7 @@
   #fps { font-variant-numeric: tabular-nums; display:none; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; background:#000; outline:none; }
   #fel { color:#ff8a8a; white-space:pre-wrap; padding:16px; max-width:800px; }
+  #fel:empty { display:none; }
   #ruta { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.35); }
   #ruta div { background:#d4d0c8; color:#000; min-width:260px; max-width:420px; border:2px solid #fff;
               box-shadow: 2px 2px 0 #404040; font:13px Tahoma, Verdana, sans-serif; }
@@ -34,6 +35,18 @@
                 font:700 22px/1 -apple-system, system-ui, sans-serif; -webkit-tap-highlight-color:transparent; }
   #pek button.liten { width:48px; height:48px; font-size:14px; }
   #pek button.nere { background:rgba(255,211,77,.55); }
+  /* Ljudknapp: tryck = av/på, reglaget syns vid hovring, fokus eller strax efter ett tryck. Tangent M = av/på. */
+  #ljud { position:fixed; z-index:6; bottom:10px; left:10px; flex-direction:row-reverse;
+          display:none; align-items:center; height:44px; border-radius:22px; border:2px solid rgba(255,255,255,.55);
+          background:rgba(20,30,50,.6); box-sizing:border-box; }
+  #ljud.finns { display:flex; }
+  #ljud button { width:40px; height:40px; padding:0; border:0; background:none; color:#fff; display:grid; place-items:center; cursor:pointer; touch-action:manipulation; }
+  #ljud input { width:0; opacity:0; margin:0; pointer-events:none; accent-color:#ffd34d; transition:width .15s, opacity .15s; touch-action:none; }
+  #ljud:hover input, #ljud.oppen input, #ljud input:focus-visible { width:110px; opacity:1; margin:0 14px 0 4px; pointer-events:auto; }
+  /* pekskärm: uppe bredvid pausknappen, eftersom styrknapparna ligger nere i hörnen */
+  .pekskarm #ljud { bottom:auto; left:auto; top:max(8px, env(safe-area-inset-top, 0px)); right:calc(max(10px, env(safe-area-inset-right, 0px)) + 52px); flex-direction:row; }
+  #ljud .kryss, #ljud.av .vag { display:none; }
+  #ljud.av .kryss { display:inline; }
   #pek.aktiv { display:flex; }
   body.pekskarm { overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
   /* Ingen zoom eller scroll i spelsidan: varken nyp, dubbeltryck eller långtryck på mobilen. */
@@ -49,6 +62,8 @@
   <div class="grupp"><button data-k="37" aria-label="Left">◀</button><button data-k="39" aria-label="Right">▶</button></div>
   <div class="grupp"><div class="kol"><button data-k="32" class="liten" aria-label="Fireball">Fire</button><button data-k="40" class="liten" aria-label="Down">▼</button></div><button data-k="38" aria-label="Jump">▲</button></div>
 </div>
+<div id="ljud"><input type="range" min="0" max="100" step="5" aria-label="Volume"><button type="button" aria-label="Sound on or off" title="Sound on/off (M)">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
 <script type="module">
 import { startGame } from './motor/main.js';
@@ -84,6 +99,24 @@ const ui = {
     return liggande ? { w: 280, h: 0 } : { w: 0, h: 150 };
   },
   setCaption: (t) => { t = t.trim(); rubrik.textContent = t; titel = t.trim() || namn; document.title = titel; },
+  ljud: (audio) => {
+    const l = document.getElementById('ljud'), rad = l.querySelector('input'), knapp = l.querySelector('button');
+    let stang = 0;
+    const visa = () => { l.classList.toggle('av', audio.mute || audio.volym === 0); rad.value = audio.mute ? 0 : Math.round(audio.volym * 100); };
+    const oppna = () => { l.classList.add('oppen'); clearTimeout(stang); stang = setTimeout(() => l.classList.remove('oppen'), 3000); };
+    const vaxla = () => { audio.setVolym(audio.volym || 0.5, !(audio.mute || audio.volym === 0)); visa(); };
+    knapp.addEventListener('click', () => { audio.unlock(); vaxla(); oppna(); knapp.blur(); canvas.focus(); });
+    rad.addEventListener('input', () => { audio.unlock(); audio.setVolym(rad.value / 100, false); visa(); oppna(); });
+    rad.addEventListener('change', () => { rad.blur(); canvas.focus(); });
+    // Spelet ska inte se klicken (introt startar annars på dem)
+    for (const ev of ['pointerdown', 'pointerup', 'click', 'touchend']) l.addEventListener(ev, (e) => e.stopPropagation());
+    addEventListener('keydown', (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'm' && e.key !== 'M')) return;
+      if (window.__spel?.ultimate?.mode === 'namn') return;   // M är en bokstav när man skriver sitt namn
+      e.preventDefault(); e.stopImmediatePropagation(); audio.unlock(); vaxla(); oppna();
+    }, true);
+    l.classList.add('finns'); visa();
+  },
   setFps: (steg, bilder) => { fpsEl.textContent = `${steg} steps/s · ${bilder} frames/s`; },
   showMessage: (text) => new Promise((ok) => {
     document.getElementById('rutaRubrik').textContent = titel.split('  ')[0] || namn;
@@ -108,7 +141,7 @@ const ui = {
 function pekknappar(game) {
   const variant = q.get('variant');
   const behovs = new Set([37, 38, 39]);
-  if (namn === 'goombas' && variant === 'komplett') { behovs.add(40); behovs.add(32); }
+  if (namn === 'goombas' && (variant === 'komplett' || variant === 'ultimate')) { behovs.add(40); behovs.add(32); }
   const pek = document.getElementById('pek');
   for (const b of pek.querySelectorAll('button')) {
     const k = Number(b.dataset.k);

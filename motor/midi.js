@@ -61,11 +61,12 @@ function waveFor(prog) {
 }
 
 export class MidiPlayer {
-  constructor(ac, out, buf, loop) {
+  constructor(ac, out, buf, loop, { styrka = 1, slinga = 0 } = {}) {
     this.ac = ac; this.out = out; this.loop = loop;
     this.song = parseMidi(buf);
+    if (slinga) { this.song.events = this.song.events.filter((e) => e.time < slinga); this.song.duration = slinga; }  // slingans längd i sekunder (utan tystnad på slutet)
     this.gain = ac.createGain();
-    this.gain.gain.value = 0.18;
+    this.gain.gain.value = 0.18 * styrka;
     this.gain.connect(out);
     this.voices = new Map();
     this.prog = new Array(16).fill(0);
@@ -95,6 +96,7 @@ export class MidiPlayer {
 
   handle(e, t) {
     if (e.kind === 'prog') { this.prog[e.ch] = e.prog; return; }
+    if (e.ch !== 9 && e.note < 12) return;  // under 17 Hz: ohörbara skräptoner som bara ger en knäpp (m1asstar.mid)
     const key = e.ch * 128 + e.note;
     if (e.kind === 'on') {
       if (e.ch === 9) { this.drum(e.note, e.vel, t); return; }

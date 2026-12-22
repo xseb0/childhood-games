@@ -1,6 +1,9 @@
 // GML-funktioner. Bara det spelen använder plus vanliga grundfunktioner.
 // Signatur: (game, ctx, args) => värde
 import { GmlError, truthy } from './gml.js';
+import { drawSprite } from './render.js';
+import { gmColor } from './loader.js';
+import { drawText, textWidth, textHeight } from './font.js';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -8,6 +11,20 @@ const self = (ctx) => {
   if (!ctx.self) throw new GmlError('Funktionen behöver en instans');
   return ctx.self;
 };
+
+const dc = (g) => {
+  if (!g.dc) { g.warnOnce('draw_-funktioner fungerar bara i draw-händelsen'); return null; }
+  return g.dc;
+};
+const text = (d, x, y, str, col) => {
+  const k = d.ctx;
+  k.globalAlpha = d.alpha; k.fillStyle = gmColor(col);
+  const yy = d.valign === 1 ? y - textHeight(str, d.scale) / 2 : d.valign === 2 ? y - textHeight(str, d.scale) : y;
+  drawText(k, typeof str === 'number' && !Number.isInteger(str) ? str.toFixed(2) : str, x, yy, d.scale, d.halign);
+  k.globalAlpha = 1;
+};
+const store = (g, k, v) => { try { localStorage.setItem((g.project.saveKey || '') + k, v); } catch { g.warnOnce('Kunde inte spara (localStorage)'); } };
+const load = (g, k) => { try { return localStorage.getItem((g.project.saveKey || '') + k); } catch { return null; } };
 
 export const FUNCS = {
   // matte
@@ -54,6 +71,10 @@ export const FUNCS = {
   move_bounce_solid: (g, c) => { g.bounce(self(c), true); return 0; },
   move_bounce_all: (g, c) => { g.bounce(self(c), false); return 0; },
   motion_set: (g, c, [d, s]) => { self(c).setSpeedDir(s, d); return 0; },
+  // GM event_perform(typ, nr): kör instansens egen händelse nu, med samma other som anroparen
+  // (inne i with (b) är other den som körde with). Ultimate: spelaren slår i ett block eller
+  // trampar en fiende utan att masken överlappar (se goombas-ultimate.json, styrning_varfor).
+  event_perform: (g, c, [type, numb]) => { g.event(self(c), type, numb, c.other); return 0; },
   distance_to_object: (g, c, [o]) => {
     const me = self(c);
     let best = 1e9;
@@ -79,6 +100,9 @@ export const FUNCS = {
   show_message: (g, c, [s]) => { g.showMessage(String(s)); return 0; },
   sleep: (g, c, [ms]) => { g.sleep(ms, false); return 0; },
   script_execute: (g, c, [s, ...a]) => g.callScript(s, c, a),
+  // Ultimate: frys allt utom ett objekt (dödsanimationen), se Game.frys
+  game_freeze_except: (g, c, [o]) => { g.frys = o; return 0; },
+  game_unfreeze: (g) => { g.frys = -1; return 0; },
 
   // input
   keyboard_check: (g, c, [k]) => (k === 0 ? (g.keys.size === 0 ? 1 : 0) : k === 1 ? (g.keys.size ? 1 : 0) : (g.keys.has(k) ? 1 : 0)),
@@ -86,6 +110,69 @@ export const FUNCS = {
   keyboard_check_released: (g, c, [k]) => (g.released.has(k) ? 1 : 0),
   mouse_check_button: (g, c, [b]) => (b === -1 ? (g.mouse.buttons.size ? 1 : 0) : b === 0 ? (g.mouse.buttons.size ? 0 : 1) : (g.mouse.buttons.has(b) ? 1 : 0)),
   mouse_check_button_pressed: (g, c, [b]) => (g.mouse.pressed.has(b) ? 1 : 0),
+
+  // ritning (bara i draw-händelsen; se Game.drawEvent)
+  draw_self: (g, c) => { const d = dc(g); if (d) { const i = self(c); drawSprite(d.ctx, g.project, i.sprite_index, i.image_index, i.x, i.y, i.image_alpha * d.alpha, i.image_scale); } return 0; },
+  draw_sprite: (g, c, [s, sub, x, y]) => { const d = dc(g); if (d) drawSprite(d.ctx, g.project, s, sub < 0 ? self(c).image_index : sub, x, y, d.alpha); return 0; },
+  draw_sprite_ext: (g, c, [s, sub, x, y, xs = 1, ys = 1, rot = 0, col = 0xffffff, a = 1]) => {
+    const d = dc(g); if (!d) return 0;
+    const spr = g.project.sprites[s]; if (!spr || !spr.images.length) return 0;
+    const n = spr.images.length, img = spr.images[((Math.floor(sub < 0 ? self(c).image_index : sub) % n) + n) % n];
+    if (!img) return 0;
+    const k = d.ctx; k.save(); k.globalAlpha = Math.max(0, Math.min(1, a * d.alpha));
+    k.translate(Math.round(x), Math.round(y)); if (rot) k.rotate(-rad(rot)); k.scale(xs, ys);
+    k.drawImage(img, -spr.xorigin, -spr.yorigin); k.restore(); return 0;
+  },
+  // Ultimate (målröret 2026-12-15): resten av draw-händelsen ritar bara inom rektangeln (rumskoordinater).
+  // drawEvent sparar och återställer ritläget runt händelsen, så klippet slutar av sig självt.
+  draw_clip: (g, c, [x1, y1, x2, y2]) => {
+    const d = dc(g); if (!d) return 0;
+    const k = d.ctx; k.beginPath(); k.rect(x1, y1, x2 - x1, y2 - y1); k.clip(); return 0;
+  },
+  // Ultimate: skala och rotera runt en punkt i spriten (px, py från spritens övre vänstra hörn),
+  // t.ex. fötterna, i stället för runt origo. Spriten hamnar där draw_sprite skulle lagt den.
+  draw_sprite_pivot: (g, c, [s, sub, x, y, xs = 1, ys = 1, rot = 0, a = 1, px = 0, py = 0]) => {
+    const d = dc(g); if (!d) return 0;
+    const spr = g.project.sprites[s]; if (!spr || !spr.images.length) return 0;
+    const n = spr.images.length, img = spr.images[((Math.floor(sub < 0 ? self(c).image_index : sub) % n) + n) % n];
+    if (!img) return 0;
+    const k = d.ctx; k.save(); k.globalAlpha = Math.max(0, Math.min(1, a * d.alpha));
+    k.translate(Math.round(x - spr.xorigin + px), Math.round(y - spr.yorigin + py)); if (rot) k.rotate(-rad(rot)); k.scale(xs, ys);
+    k.drawImage(img, -px, -py); k.restore(); return 0;
+  },
+  variable_global_exists: (g, c, [n]) => (String(n) in g.globals ? 1 : 0),
+  // GM: har instansen en egen variabel med namnet? (Ultimate: P-knappen märker tegel och mynt)
+  variable_local_exists: (g, c, [n]) => (String(n) in self(c).vars ? 1 : 0),
+  sprite_get_width: (g, c, [s]) => (g.project.sprites[s] ? g.project.sprites[s].width : 0),
+  sprite_get_height: (g, c, [s]) => (g.project.sprites[s] ? g.project.sprites[s].height : 0),
+  draw_set_color: (g, c, [col]) => { const d = dc(g); if (d) d.color = col; return 0; },
+  draw_get_color: (g) => (g.dc ? g.dc.color : 0),
+  draw_set_alpha: (g, c, [a]) => { const d = dc(g); if (d) d.alpha = a; return 0; },
+  draw_set_halign: (g, c, [h]) => { const d = dc(g); if (d) d.halign = h; return 0; },
+  draw_set_valign: (g, c, [v]) => { const d = dc(g); if (d) d.valign = v; return 0; },
+  draw_set_text_scale: (g, c, [s]) => { const d = dc(g); if (d) d.scale = Math.max(1, Math.round(s)); return 0; },
+  draw_text: (g, c, [x, y, str]) => { const d = dc(g); if (d) text(d, x, y, str, d.color); return 0; },
+  // Text med svart skugga ett steg ner till höger: läsbar mot alla bakgrunder.
+  draw_text_shadow: (g, c, [x, y, str]) => { const d = dc(g); if (d) { text(d, x + d.scale, y + d.scale, str, 0); text(d, x, y, str, d.color); } return 0; },
+  string_width: (g, c, [str]) => textWidth(str, g.dc ? g.dc.scale : 1),
+  string_height: (g, c, [str]) => textHeight(str, g.dc ? g.dc.scale : 1),
+  draw_rectangle: (g, c, [x1, y1, x2, y2, outline]) => {
+    const d = dc(g); if (!d) return 0;
+    const k = d.ctx; k.globalAlpha = d.alpha; k.fillStyle = gmColor(d.color);
+    const l = Math.round(Math.min(x1, x2)), t = Math.round(Math.min(y1, y2)), w = Math.round(Math.abs(x2 - x1)) + 1, h = Math.round(Math.abs(y2 - y1)) + 1;
+    if (truthy(outline ?? 0)) { k.fillRect(l, t, w, 1); k.fillRect(l, t + h - 1, w, 1); k.fillRect(l, t, 1, h); k.fillRect(l + w - 1, t, 1, h); } else k.fillRect(l, t, w, h);
+    k.globalAlpha = 1; return 0;
+  },
+  make_color_rgb: (g, c, [r, gr, b]) => (Math.round(r) & 255) | ((Math.round(gr) & 255) << 8) | ((Math.round(b) & 255) << 16),
+  string_repeat: (g, c, [str, n]) => String(str).repeat(Math.max(0, Math.round(n))),
+  // Siffror med inledande nollor: string_zeros(42, 6) = "000042"
+  string_zeros: (g, c, [v, n]) => String(Math.max(0, Math.floor(v))).padStart(Math.round(n), '0'),
+
+  // sparning i webbläsaren (Ultimate): nyckeln får spelets och variantens prefix
+  save_real: (g, c, [k, v]) => { store(g, k, String(Number(v) || 0)); return 0; },
+  load_real: (g, c, [k, def = 0]) => { const v = load(g, k); return v === null ? def : Number(v) || 0; },
+  save_string: (g, c, [k, v]) => { store(g, k, String(v)); return 0; },
+  load_string: (g, c, [k, def = '']) => { const v = load(g, k); return v === null ? def : v; },
 
   // ljud
   sound_play: (g, c, [s]) => { g.audio.play(s, false); return 0; },
