@@ -41,7 +41,8 @@
     "Ntoad_faller",
     "Hejagoomba"
    ],
-   "kamera_x": 0
+   "kamera_x": 0,
+   "mobilfokus": 212
   },
   {
    "musik": "classicmusic"
@@ -115,7 +116,9 @@
     "x": 120,
     "tid": 6
    },
-   "samtidigt": true
+   "samtidigt": true,
+   "mobilfokus": 335,
+   "mobilpan": 4
   },
   {
    "vanta": 1
@@ -126,7 +129,9 @@
   },
   {
    "text": "Men Svampriket hade andra planer.",
-   "tid": 0.5
+   "tid": 0.5,
+   "mobilfokus": 147,
+   "mobilpan": 1.2
   },
   {
    "figur": "m",
@@ -143,7 +148,8 @@
    "tid": 0.7,
    "hopp": 120,
    "till": "g1",
-   "dx": 1
+   "dx": 1,
+   "mobilfokus": "m"
   },
   {
    "ljud": "tramp"
@@ -258,7 +264,8 @@
    ],
    "kamera_x": 3200,
    "kamera_y": 250,
-   "zoom": 2
+   "zoom": 2,
+   "mobilfokus": 3335
   },
   {
    "figur": "g5",
@@ -370,7 +377,9 @@
    "sprite": "Toad2",
    "anim": 8,
    "x": 3172,
-   "y": 480
+   "y": 480,
+   "mobilfokus": 3420,
+   "mobilpan": 0.65
   },
   {
    "figur": "t2",
@@ -447,7 +456,9 @@
    "y": 480,
    "tid": 1,
    "hopp": 30,
-   "samtidigt": true
+   "samtidigt": true,
+   "mobilfokus": 3407,
+   "mobilpan": 0.8
   },
   {
    "flytta": "t1",
@@ -665,7 +676,8 @@
    ],
    "kamera_x": 3200,
    "kamera_y": 250,
-   "zoom": 2
+   "zoom": 2,
+   "mobilfokus": 3275
   },
   {
    "figur": "p1",
@@ -727,7 +739,9 @@
   {
    "flytta": "m",
    "x": 3343,
-   "tid": 1
+   "tid": 1,
+   "mobilfokus": 3332,
+   "mobilpan": 1.1
   },
   {
    "byt": "m",
@@ -884,7 +898,9 @@
   {
    "flytta": "m",
    "x": 3400,
-   "tid": 0.4
+   "tid": 0.4,
+   "mobilfokus": 3429,
+   "mobilpan": 0.6
   },
   {
    "byt": "m",
@@ -962,7 +978,9 @@
    "flytta": "p1",
    "y": 476,
    "tid": 0.4,
-   "samtidigt": true
+   "samtidigt": true,
+   "mobilfokus": 3337,
+   "mobilpan": 0.75
   },
   {
    "flytta": "p2",
@@ -1024,7 +1042,8 @@
    ],
    "kamera_x": 2370,
    "kamera_y": 250,
-   "zoom": 2
+   "zoom": 2,
+   "mobilfokus": 2465
   },
   {
    "skylt": "s1",
@@ -1117,7 +1136,9 @@
   {
    "flytta": "m",
    "x": 2536,
-   "tid": 1.3
+   "tid": 1.3,
+   "mobilfokus": 2520,
+   "mobilpan": 1.25
   },
   {
    "byt": "m",
@@ -1148,7 +1169,9 @@
    "tid": 0.5,
    "hopp": 40,
    "till": "g",
-   "dx": 1
+   "dx": 1,
+   "mobilfokus": 2624,
+   "mobilpan": 0.6
   },
   {
    "ljud": "tramp"
@@ -1255,7 +1278,8 @@
    ],
    "kamera_x": 165,
    "kamera_y": 250,
-   "zoom": 2
+   "zoom": 2,
+   "mobilfokus": 298
   },
   {
    "figur": "m",
@@ -1305,7 +1329,9 @@
    "y": 480,
    "tid": 0.4,
    "hopp": 44,
-   "samtidigt": true
+   "samtidigt": true,
+   "mobilfokus": 345,
+   "mobilpan": 1.3
   },
   {
    "vanta": 0.2
@@ -1413,7 +1439,9 @@
    "x": 228,
    "y": 480,
    "tid": 0.6,
-   "hopp": 14
+   "hopp": 14,
+   "mobilfokus": 296,
+   "mobilpan": 0.65
   },
   {
    "folj": "svamp",
@@ -1519,7 +1547,8 @@
     "Dammsugar_toad",
     "Ntoad_faller",
     "Hejagoomba"
-   ]
+   ],
+   "mobilfokus": 240
   },
   {
    "figur": "w1",
@@ -1760,7 +1789,9 @@
   },
   {
    "darra": "*",
-   "tid": 0.6
+   "tid": 0.6,
+   "mobilfokus": 568,
+   "mobilpan": 1.38
   },
   {
    "vanta": 0.4
@@ -1810,7 +1841,9 @@
     "y": 250,
     "zoom": 2,
     "tid": 1.2
-   }
+   },
+   "mobilfokus": 395,
+   "mobilpan": 1.2
   },
   {
    "byt": "s4",
@@ -1885,7 +1918,19 @@
    ],
    "kamera_x": 0,
    "kamera_y": 250,
-   "zoom": 2
+   "zoom": 2,
+   "mobilfokus": 85,
+   "mobildolj": [
+    "Coin",
+    "Coin_block",
+    "Brick",
+    "Flower_block",
+    "Hammar_block",
+    "Stjarn_block",
+    "Is_block",
+    "Fjader_block",
+    "Upp_block"
+   ]
   },
   {
    "figur": "gg",

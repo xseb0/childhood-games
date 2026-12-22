@@ -49,6 +49,10 @@ export class Mobil {
       // Två dukpixlar per kartpixel. Bredden avgör hur mycket av öarna som syns.
       w = 2 * Math.round(clamp(ratio * 222, 222, 660));
       h = 2 * Math.round(w / (2 * ratio));
+    } else if (mode === 'film') {
+      // Visa två skärmpixlar per spelpixel på vanliga telefoner, utan en extra omskalning.
+      const short = Math.min(width, height), factor = clamp(short, 380, 450) / short;
+      w = Math.round(width * factor); h = Math.round(height * factor);
     } else if (!play && mode !== 'bonus') {
       // Menyn får egna mått så knappraderna blir läsbara även i stående.
       w = mode === 'paus' ? Math.round(Math.max(350, ratio * 268))

@@ -1,10 +1,10 @@
 // Startar ett spel: laddning, fast tidssteg (room_speed steg/s), ritning, tangentbord och mus.
-import { loadGame } from './loader.js';
+import { loadGame } from './loader.js?v=kast1';
 import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
 import { Audio } from './audio.js?v=boss1';
-import { Mobil } from './mobil.js?v=mobil3';
-import { Film, waitForStart } from './film.js?v=karta2';
+import { Mobil } from './mobil.js?v=kast1';
+import { Film, waitForStart } from './film.js?v=kast1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -162,10 +162,12 @@ export async function startGame(name, canvas, ui, variant) {
     const film = new Film({ project, ctx, audio, mobile, elapsed, sparkod, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
     window.__spel.film = film;
     const [w, h] = project.intro.vy || [640, 480];
+    mode = 'film';
     film.resize(w, h);
     const spelaIntro = await waitForStart(ctx, w, h, project.intro.start_text, project.intro, mobile, sparkod);
     audio.unlock();
     if (spelaIntro) await film.play(project.intro);
+    mode = null;
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.

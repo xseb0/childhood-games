@@ -54,6 +54,7 @@
 //                                                                sprite). x = stolpens mitt, y = marken, hojd = stolpen
 //                                                                under tavlan. Är en figur: flytta, klipp_y, ta_bort fungerar
 //   { blinka: "id", tid }                                        figuren blinkar (som när Mario växer eller tar en stjärna)
+//   mobilfokus: bildens mitt (x) eller id för en figur att följa. mobilpan: sekunder till nytt utsnitt.
 //   bubbla/skylt: text kan delas i rader med "\n" eller "#"
 import { drawRoom } from './render.js';
 import { drawText, FONT_W, lines as textRader } from './font.js';
@@ -196,9 +197,12 @@ export class Film {
   setRoom(s) {
     const r = this.p.rooms.find((x) => x && x.name === s.rum);
     if (!r) throw new Error(`Filmen: rummet ${s.rum} finns inte`);
-    const dolj = new Set((s.dolj || []).map((n) => this.p.objects.find((o) => o && o.name === n)?.id));
+    const hidden = [...(s.dolj || []), ...(this.mobile ? s.mobildolj || [] : [])];
+    const dolj = new Set(hidden.map((n) => this.p.objects.find((o) => o && o.name === n)?.id));
     this.room = r.tiles ? r : { ...r, tiles: [] };
     this.terrain = this.mobile?.ground(this.ctx, r);
+    this.focus = s.mobilfokus ?? (s.kamera_x || 0) + this.w / (2 * (s.zoom || 1));
+    this.pan = null;
     this.bg = r.instances.filter((ri) => !dolj.has(ri.object)).map((ri) => {
       const o = this.p.objects[ri.object];
       const b = { obj: o.name, y0: ri.y, sprite_index: o.sprite, image_index: 0, x: ri.x, y: ri.y, depth: o.depth, visible: o.visible && o.sprite >= 0, image_alpha: 1 };
@@ -236,6 +240,9 @@ export class Film {
     const FLERA = (v) => (v === '*' ? [...this.fig.keys()] : Array.isArray(v) ? v : [v]);
     if (s.anteckning !== undefined && Object.keys(s).length === 1) return null;
     if (s.rum) { this.setRoom(s); return null; }
+    if (this.mobile && s.mobilfokus !== undefined) {
+      this.pan = { from: this.focus, to: s.mobilfokus, time: s.mobilpan, t: 0 };
+    }
     if (s.figur) { this.newFig(s); return null; }
     if (s.byt) { const f = F(s.byt); f.frames = (Array.isArray(s.sprite) ? s.sprite : [s.sprite]).map((n) => this.sprite(n)); f.fi = 0; if (s.anim !== undefined) f.anim = s.anim; if ('klipp_y' in s) f.klipp = s.klipp_y ?? undefined; if ('klipp_x' in s) f.klippx = s.klipp_x ?? undefined; return null; }
     if (s.ta_bort) { for (const id of FLERA(s.ta_bort)) this.fig.delete(id); return null; }
@@ -387,6 +394,18 @@ export class Film {
     for (const q of this.poang) { q.y += q.vy; q.vy = Math.min(0, q.vy + 0.06); q.t--; }
     this.poang = this.poang.filter((q) => q.t > 0);
     if (this.tips > 0) this.tips -= dt;
+    // Flytta kameran i samma takt som manuset, även när telefonen byter orientering.
+    if (this.pan) {
+      const p = this.pan, f = this.fig.get(p.to);
+      if (f) {
+        this.focus += (f.x + (this.img(f).spr?.width || 0) / 2 - this.focus) * 0.32;
+      } else if (typeof p.to === 'number') {
+        p.t += dt;
+        const u = p.time ? Math.min(1, p.t / p.time) : 1;
+        this.focus = p.from + (p.to - p.from) * ease(u);
+        if (u === 1) this.pan = null;
+      }
+    }
     // banden dras in när titeln kommer
     if (this.titel && this.bandK > 0) this.bandK = Math.max(0, this.bandK - dt * 2);
     if (this.cam.shake > 0) { this.cam.shake -= dt; this.cam.sx = Math.round((Math.random() * 2 - 1) * this.cam.kraft); this.cam.sy = Math.round((Math.random() * 2 - 1) * this.cam.kraft); }
@@ -429,13 +448,15 @@ export class Film {
     const view = { x: Math.round(this.cam.x * z) / z + this.cam.sx, y: Math.round(this.cam.y * z) / z + this.cam.sy, w: this.w / z, h: this.h / z };
     c.save();
     if (this.mobile && this.room) {
-      // Behåll manusets utsnitt i sidled och fotlinjen ovanför undertexten.
-      // På breda skärmar får mer av rummet synas på sidorna.
-      const scale = Math.min(w / view.w, h / view.h);
-      const width = w / scale, height = h / scale;
-      view.x = Math.round(Math.max(0, Math.min(this.room.width - width, view.x + (view.w - width) / 2)));
-      view.y = Math.round(view.y + view.h - height * (h > w ? 0.69 : 0.85));
-      view.w = width; view.h = height;
+      // Två dukpixlar per spelpixel. Beskär kring scenens fokus i stället för att
+      // trycka ihop hela datorbilden. Lämna plats för hopp och undertexter.
+      const scale = 2;
+      const center = this.focus;
+      view.w = w / scale; view.h = h / scale;
+      view.x = Math.round(Math.max(0, Math.min(this.room.width - view.w, center - view.w / 2))) + this.cam.sx;
+      const foot = Math.max(151, view.h * (h > w ? 0.63 : 0.79));
+      view.y = Math.round(this.terrain.floor - foot) + this.cam.sy;
+      c.imageSmoothingEnabled = false;
       c.scale(scale, scale);
       this.mobile.extend(c, this.room.backgrounds, this.terrain, view);
       c.save(); c.beginPath(); c.rect(-view.x, -view.y, this.room.width, this.room.height); c.clip();
@@ -455,7 +476,7 @@ export class Film {
       c.fillStyle = '#fff'; drawText(c, q.txt, Math.round(q.x), Math.round(q.y), 1, 1);
       c.globalAlpha = 1;
     }
-    for (const f of figs) if (f.bubbla) this.drawBubble(c, f);
+    for (const f of figs) if (f.bubbla) this.drawBubble(c, f, view);
     c.restore();
     c.restore();
     if (this.fade > 0) { c.globalAlpha = this.fade; c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
@@ -530,16 +551,19 @@ export class Film {
     c.restore();
   }
 
-  drawBubble(c, f) {
+  drawBubble(c, f, view) {
     const { spr } = this.img(f);
     const txt = String(f.bubbla).toUpperCase(), rader = textRader(txt);
-    const s = 2, w = Math.max(...rader.map((r) => [...r].length)) * FONT_W * s + 10, h = 7 * s + 10 + (rader.length - 1) * 9 * s;
+    const s = this.mobile ? 1 : 2, w = Math.max(...rader.map((r) => [...r].length)) * FONT_W * s + 10, h = 7 * s + 10 + (rader.length - 1) * 9 * s;
     const hojd = spr ? ram(spr).bot - ram(spr).top + 1 : 0;
-    const cx = Math.round(f.x + (spr ? spr.width / 2 : 0)), top = Math.round(f.y - hojd) - h - 10;
+    const tip = Math.round(f.x + (spr ? spr.width / 2 : 0)), top = Math.round(f.y - hojd) - h - 10;
+    if (this.mobile && (tip < view.x || tip > view.x + view.w)) return;
+    const cx = this.mobile ? Math.round(Math.max(view.x + w/2 + 3, Math.min(view.x + view.w - w/2 - 3, tip))) : tip;
+    const tail = Math.max(cx - w/2 + 4, Math.min(cx + w/2 - 4, tip));
     c.fillStyle = '#fff'; c.fillRect(cx - w / 2, top, w, h);
-    c.fillRect(cx - 3, top + h, 6, 4); c.fillRect(cx - 1, top + h + 4, 2, 2);
+    c.fillRect(tail - 3, top + h, 6, 4); c.fillRect(tail - 1, top + h + 4, 2, 2);
     c.fillStyle = '#000';
-    c.fillRect(cx - w / 2, top - 1, w, 1); c.fillRect(cx - w / 2, top + h, w / 2 - 3, 1); c.fillRect(cx + 3, top + h, w / 2 - 3, 1);
+    c.fillRect(cx - w / 2, top - 1, w, 1); c.fillRect(cx - w / 2, top + h, tail - cx + w / 2 - 3, 1); c.fillRect(tail + 3, top + h, cx - tail + w / 2 - 3, 1);
     c.fillRect(cx - w / 2 - 1, top, 1, h); c.fillRect(cx + w / 2, top, 1, h);
     drawText(c, txt, cx, top + 5, s, 1);
   }
@@ -600,12 +624,13 @@ export class Film {
 
   drawTitle(c) {
     const T = this.titel, {width: w, height: h} = c.canvas;
-    const ty = Math.round(T.y * h / this.h);
+    const portrait = this.mobile && h >= w;
+    const ty = Math.round(T.y * h / this.h * (portrait ? 0.8 : 1));
     const skugga = (txt, y, s, färg) => titleLine(c, txt, y, s, färg, this.mobile);
     const s1 = Math.min(5, Math.floor((w - (this.mobile ? 24 : 40)) / (T.txt.length * FONT_W)));
     skugga(T.txt, ty, s1, '#fff');
     if (T.under) skugga(T.under, ty + 9 * s1 + 6, 3, '#ffd800');
-    if (T.studs >= 3 && (this.mobile || Math.floor(T.t * 2) % 2 === 0)) skugga(startText(this.m), Math.round(h * (this.mobile ? 0.56 : 0.72)), this.mobile ? 3 : 2, '#fff');
+    if (T.studs >= 3 && (this.mobile || Math.floor(T.t * 2) % 2 === 0)) skugga(startText(this.m), Math.round(h * (portrait ? 0.77 : this.mobile ? 0.58 : 0.72)), this.mobile ? 3 : 2, '#fff');
   }
 }
 

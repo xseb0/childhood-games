@@ -38,7 +38,7 @@ let nextId = 900000;
 
 async function applyVariant(project, name, variant) {
   if (!/^[a-z0-9-]+$/.test(variant)) throw new Error('Ogiltigt variantnamn');
-  const res = await fetch(`varianter/${name}-${variant}.json`);
+  const res = await fetch(`varianter/${name}-${variant}.json`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Hittar inte varianten ${name}-${variant}`);
   const v = await res.json();
   // Ultimate bygger vidare på andra varianter: { "inkludera": ["komplett"] } läggs på först.
@@ -148,7 +148,7 @@ async function applyVariant(project, name, variant) {
   }
   if (v.kamera) project.kamera = v.kamera;
   // Filmiskt intro (motor/film.js): manus i JSON, sökväg från nybygge-roten
-  if (v.intro) project.intro = await (await fetch(v.intro)).json();
+  if (v.intro) project.intro = await (await fetch(v.intro, { cache: 'no-cache' })).json();
   if (v.vy_foljer) project.view_follow = v.vy_foljer.map((n) => byName(project.objects, n, 'objektet').id);
   project.variant = v;
 }
