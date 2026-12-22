@@ -150,10 +150,11 @@ export async function startGame(name, canvas, ui, variant) {
 
   window.__spel = { game, project };
   // ?fusk=1 (2026-12-15): oändliga liv, ingen topplista, syn på blockens innehåll och rörens mål. Modulen laddas bara då.
-  if (new URLSearchParams(location.search).get('fusk') === '1') fusk = (await import('./fusk.js')).installFusk({ game, project, name });
+  if (new URLSearchParams(location.search).get('fusk') === '1') fusk = (await import('./fusk.js?v=bossstart1')).installFusk({ game, project, name });
   // ?bana=<rumsnamn> (test, 2026-12-15): spelet börjar i det rummet i stället för det första, utan intro, och börjar
   // om där efter GAME OVER. Rummet behöver inte ligga i banföljden (Goombas Ultimate: ?bana=Provbana).
-  const startNamn = new URLSearchParams(location.search).get('bana');
+  const startParams = new URLSearchParams(location.search);
+  const startNamn = startParams.get('bana');
   const startRum = startNamn ? project.rooms.find((r) => r && r.name === startNamn) : null;
   if (startNamn && !startRum) console.warn('[spel] ?bana: inget rum heter', startNamn);
   // Intro (Ultimate): startskärm (för ljudet), sedan filmen. ?intro=0 hoppar över (för test).
@@ -176,7 +177,19 @@ export async function startGame(name, canvas, ui, variant) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).
     const restart = game.restart.bind(game);
-    game.restart = () => { restart(); Game.prototype.loadRoom.call(game, startRum.id); window.__spel.ultimate?.nyBana(); };
+    // ?boss=1 väljer bara startplats. Låt kontrollpunkten sköta återstart efter en träff.
+    const bossStart = name === 'goombas' && startParams.get('boss') === '1' && ['W1_4', 'W2_4'].includes(startNamn);
+    game.restart = () => {
+      restart();
+      Game.prototype.loadRoom.call(game, startRum.id);
+      if (bossStart) {
+        const avTyp = n => game.instancesOf(project.objects.findIndex(o => o?.name === n));
+        const grind = avTyp('Bossgrind')[0], spelare = avTyp('Goomba_go')[0];
+        const cp = avTyp('Kontroll').filter(i => i.x < grind?.x).sort((a,b) => b.x - a.x)[0];
+        if (spelare && cp) { spelare.x = cp.x + 20; spelare.y = cp.y + 38; }
+      }
+      window.__spel.ultimate?.nyBana();
+    };
   }
 
   // stegloop
