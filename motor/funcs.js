@@ -114,6 +114,18 @@ export const FUNCS = {
   // ritning (bara i draw-händelsen; se Game.drawEvent)
   draw_self: (g, c) => { const d = dc(g); if (d) { const i = self(c); drawSprite(d.ctx, g.project, i.sprite_index, i.image_index, i.x, i.y, i.image_alpha * d.alpha, i.image_scale); } return 0; },
   draw_sprite: (g, c, [s, sub, x, y]) => { const d = dc(g); if (d) drawSprite(d.ctx, g.project, s, sub < 0 ? self(c).image_index : sub, x, y, d.alpha); return 0; },
+  // Rita ett utsnitt från bildens övre vänstra hörn, oberoende av spritens origo.
+  draw_sprite_part: (g, c, [s, sub, left, top, w, h, x, y]) => {
+    const d = dc(g), spr = g.project.sprites[s];
+    if (!d || !spr?.images.length) return 0;
+    const n = spr.images.length, frame = Math.floor(sub < 0 ? self(c).image_index : sub);
+    const img = spr.images[((frame % n) + n) % n];
+    if (!img) return 0;
+    const k = d.ctx;
+    k.save(); k.globalAlpha = d.alpha;
+    k.drawImage(img, left, top, w, h, Math.round(x), Math.round(y), w, h);
+    k.restore(); return 0;
+  },
   draw_sprite_ext: (g, c, [s, sub, x, y, xs = 1, ys = 1, rot = 0, col = 0xffffff, a = 1]) => {
     const d = dc(g); if (!d) return 0;
     const spr = g.project.sprites[s]; if (!spr || !spr.images.length) return 0;

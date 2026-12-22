@@ -1,7 +1,7 @@
 // Startar ett spel: laddning, fast tidssteg (room_speed steg/s), ritning, tangentbord och mus.
 import { loadGame } from './loader.js?v=kast1';
 import { drawRoom } from './render.js';
-import { Game } from './game.js?v=mobil1';
+import { Game } from './game.js?v=tunga1';
 import { Audio } from './audio.js?v=boss1';
 import { Mobil } from './mobil.js?v=kast1';
 import { Film, waitForStart } from './film.js?v=kast1';
