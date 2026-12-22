@@ -14,7 +14,9 @@ async function fetchSound(url, file) {
 }
 
 export class Audio {
-  constructor(project, base) {
+  constructor(project, base, waitForSound = false) {
+    this.waitForSound = waitForSound;
+    this.paused = false;
     this.project = project;
     this.base = base;
     this.ac = null;
@@ -56,18 +58,52 @@ export class Audio {
   setVolym(volym, mute) {
     this.volym = Math.max(0, Math.min(1, volym)); this.mute = !!mute;
     // kvadraten: reglaget känns jämnt för örat
-    this.master.gain.value = this.tyst || this.mute ? 0 : 0.8 * this.volym * this.volym;
+    this.master.gain.value = this.tyst || this.mute || this.waitForSound ? 0 : 0.8 * this.volym * this.volym;
     if (this.tyst) return;
     try { localStorage.setItem('cg:volym', String(this.volym)); localStorage.setItem('cg:mute', this.mute ? '1' : '0'); } catch {}
   }
 
-  // Webbläsare kräver ett klick eller tangenttryck innan ljud får spelas.
+  // Begär medieljud först när spelaren själv slår på det. På iOS kan vanligt
+  // Web Audio annars tystas av ringsignalsreglaget trots att kontexten körs.
+  chooseSound(volym, mute) {
+    const on = !mute && volym > 0;
+    this.waitForSound = false;
+    if (!this.tyst && navigator.audioSession) {
+      try { navigator.audioSession.type = on ? 'playback' : 'auto'; } catch {}
+    }
+    this.setVolym(volym, mute);
+    this.unlock();
+  }
+
+  confirmSound(id) {
+    if (this.ac.state === 'running') this.play(id, false);
+    else this.ac.resume().then(() => {
+      this.started();
+      if (!this.paused && !this.mute) this.play(id, false);
+    }).catch(() => {});
+  }
+
+  setPaused(paused) {
+    this.paused = paused;
+    if (paused) this.ac.suspend().catch(() => {});
+    else this.unlock();
+  }
+
+  // Ett pointerdown kan komma före webbläsarens användaraktivering. Försök
+  // igen på touchend och efter avbrott, även om ljudet startats tidigare.
   unlock() {
-    if (this.unlocked || !this.ac) return;
+    if (!this.ac || this.paused || this.ac.state === 'closed') return;
+    if (this.ac.state !== 'running') {
+      this.ac.resume().then(() => this.started()).catch(() => {});
+    } else this.started();
+  }
+
+  started() {
+    if (this.unlocked || this.ac.state !== 'running') return;
     this.unlocked = true;
-    this.ac.resume();
-    for (const [id, loop] of this.pending) this.play(id, loop);
+    const pending = this.pending;
     this.pending = [];
+    for (const [id, loop] of pending) this.play(id, loop);
   }
 
   play(id, loop) {
@@ -101,13 +137,14 @@ export class Audio {
   }
 
   stop(id) {
+    this.pending = this.pending.filter(([n]) => n !== id);
     const l = this.playing.get(id);
     if (!l) return;
     for (const n of l) { try { n.stop(); } catch { /* redan stoppad */ } }
     this.playing.delete(id);
   }
 
-  stopAll() { for (const id of [...this.playing.keys()]) this.stop(id); }
+  stopAll() { this.pending = []; for (const id of [...this.playing.keys()]) this.stop(id); }
 
   isPlaying(id) { const l = this.playing.get(id); return !!(l && l.length); }
 }

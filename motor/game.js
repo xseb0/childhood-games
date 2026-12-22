@@ -3,7 +3,7 @@
 //   https://github.com/OpenGMK/OpenGMK (game.rs frame(), events.rs, movement.rs, kernel.rs)
 // Se ../PLAN.md för beslut och avvikelser.
 import { parse, parseExpr, compile, run, truthy, GmlError } from './gml.js';
-import { FUNCS } from './funcs.js';
+import { FUNCS } from './funcs.js?v=mobil1';
 import { ACTIONS } from './actions.js';
 
 const EV = { create: 0, destroy: 1, alarm: 2, step: 3, collision: 4, keyboard: 5, mouse: 6,
@@ -818,6 +818,7 @@ export class Game {
   }
 
   viewRect() {
+    if (this.drawView) return this.drawView;
     if (this.view) return { x: this.view.x, y: this.view.y, w: this.view.w, h: this.view.h };
     return { x: 0, y: 0, w: this.roomData.width, h: this.roomData.height };
   }

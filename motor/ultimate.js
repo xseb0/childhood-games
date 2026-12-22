@@ -219,6 +219,7 @@ class Ultimate {
     }
     this.mode = mode; this.t = 0; this.d = data;
     g.modal = true;
+    g.ui.layout?.(mode);
     g.keys.clear(); g.pressed.clear(); g.released.clear(); g.mouse.buttons.clear();
     if (!this.loop) {
       this.loop = true; let last = performance.now();
@@ -236,6 +237,7 @@ class Ultimate {
     this.mode = null; this.d = null;
     g.keys.clear(); g.pressed.clear(); g.released.clear(); g.mouse.buttons.clear();
     g.modal = false;
+    g.ui.layout?.(null);
   }
 
   tick(ms) {
@@ -256,10 +258,14 @@ class Ultimate {
     c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
     // bonusräkningen ritar banan live (står still medan game.modal), så HUD:ens poäng räknas upp med raderna
     if (this.mode === 'bonus' && this.game.ui && this.game.ui.render) this.game.ui.render();
-    else if (this.bild) c.drawImage(this.bild, 0, 0, w, h);
+    else if (this.bild) {
+      const scale = Math.max(w / this.bild.width, h / this.bild.height);
+      const bw = Math.round(this.bild.width * scale), bh = Math.round(this.bild.height * scale);
+      c.drawImage(this.bild, Math.round((w - bw) / 2), Math.round((h - bh) / 2), bw, bh);
+    }
     // bonusräkningen visar banan som den är (som i SMW); paus och topplista mörkar bakgrunden
     if (this.mode !== 'bonus') { c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, w, h); }
-    this.s = w >= 560 ? 2 : 1;  // textskala
+    this.s = w >= 560 || (this.mode === 'paus' && w >= 320 && h >= 210 && this.game.ui.mobile) ? 2 : 1;
     this[`rita_${this.mode}`](c, w, h);
     c.restore();
   }
@@ -280,11 +286,11 @@ class Ultimate {
     this.open('paus', { val: 0 });
     // musiken fryser med hela ljudet; vänta in pausljudet först
     clearTimeout(this.tyst);
-    this.tyst = setTimeout(() => { if (this.mode === 'paus' && this.audio.ac) this.audio.ac.suspend(); }, 180);
+    this.tyst = setTimeout(() => { if (this.mode === 'paus' && this.audio.ac) this.audio.setPaused(true); }, 180);
   }
   pausVal(i) {
     clearTimeout(this.tyst);
-    if (this.audio.ac && this.audio.unlocked) this.audio.ac.resume();
+    this.audio.setPaused(false);
     const g = this.game;
     if (i === 0) { this.close(); return; }
     if (i === 'karta') { const r = this.project.rooms[this.bana.rum].name; this.close(); this.backaBanan(); this.karta.visa(r); return; }
@@ -303,17 +309,19 @@ class Ultimate {
     g.score = 0; g.frozenUntil = 0; g.restart(); g.ui.render(); this.kartaOmFramsteg();
   }
   rita_paus(c, w, h) {
-    const s = this.s, rad = 14 * s, bw = 150 * s, bh = 40 * s + rad * this.pausRader.length;
+    const s = this.s, bw = 150 * s;
+    const rad = this.game.ui.mobile ? Math.min(42, Math.floor((h - 40 * s - 24) / this.pausRader.length)) : 14 * s;
+    const bh = 40 * s + rad * this.pausRader.length;
     const x = Math.round((w - bw) / 2), y = Math.round((h - bh) / 2);
     this.box(c, x, y, bw, bh);
     this.text(c, TEXT.pausad, w / 2, y + 10 * s, s * 2, 1, '#ffd800');
     this.hit = [];
     this.pausRader.forEach((val, i) => {
       const v = val === 'karta' ? TEXT.pausKarta : TEXT.pausVal[val];
-      const yy = y + 34 * s + i * rad;
+      const yy = y + 34 * s + i * rad + Math.round((rad - 14 * s) / 2);
       const vald = i === this.d.val;
       this.text(c, (vald ? '> ' : '  ') + v, x + 18 * s, yy, s, 0, vald ? '#fff' : '#9aa');
-      this.hit.push({ x, y: yy - 3 * s, w: bw, h: rad, i, val });
+      this.hit.push({ x, y: yy - Math.floor((rad - 7 * s) / 2), w: bw, h: rad, i, val });
     });
   }
 
@@ -549,6 +557,7 @@ class Ultimate {
   // ---------- inmatning ----------
   pausKnapp() {
     const b = document.createElement('button');
+    b.id = 'paus';
     b.textContent = 'II'; b.setAttribute('aria-label', TEXT.pausKnapp);
     b.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:5;'
       + 'width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,30,50,.45);color:#fff;'
@@ -574,7 +583,7 @@ class Ultimate {
     }, true);
     addEventListener('keyup', (e) => { if (this.mode) e.stopImmediatePropagation(); }, true);
     addEventListener('pointerdown', (e) => {
-      if (!this.mode || e.target === this.knapp || e.target.closest?.('#ljud')) return;
+      if (!this.mode || e.target === this.knapp || e.target.closest?.('#ljud, #topp')) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const pk = this.mode === 'karta' && e.target.closest?.('#pek button');  // styrknapparna på pekskärm
       if (pk) { this.tangent({ 37: 'ArrowLeft', 38: ' ', 39: 'ArrowRight', 40: 'ArrowDown', 32: ' ' }[pk.dataset.k]); return; }

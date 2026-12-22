@@ -574,12 +574,20 @@ export function waitForStart(ctx, w, h, text, manus) {
   const m = manus || globalThis.__spel?.project?.intro || {};
   return new Promise((resolve) => {
     let on = true;
+    const mobile = document.body.classList.contains('mobil');
     const draw = (t) => {
       if (!on) return;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#fff';
-      if (Math.floor(t / 500) % 2 === 0) drawText(ctx, startText(m), w / 2, h / 2 - 7, 3, 1);
-      ctx.fillStyle = '#888'; drawText(ctx, text || '', w / 2, h / 2 + 30, 2, 1);
+      ctx.fillStyle = mobile ? '#101a30' : '#000'; ctx.fillRect(0, 0, w, h);
+      if (mobile) {
+        const prompt = startText(m);
+        const size = (label, max) => Math.min(max, Math.floor((w - 40) / (Math.max(1, label.length) * FONT_W)));
+        ctx.fillStyle = '#fff'; drawText(ctx, text || '', w / 2, h / 2 - 58, size(text || '', 4), 1);
+        ctx.fillStyle = '#ffd34d'; drawText(ctx, prompt, w / 2, h / 2 + 10, size(prompt, 5), 1);
+      } else {
+        ctx.fillStyle = '#fff';
+        if (Math.floor(t / 500) % 2 === 0) drawText(ctx, startText(m), w / 2, h / 2 - 7, 3, 1);
+        ctx.fillStyle = '#888'; drawText(ctx, text || '', w / 2, h / 2 + 30, 2, 1);
+      }
       requestAnimationFrame(draw);
     };
     const go = (e) => {

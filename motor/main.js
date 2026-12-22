@@ -1,9 +1,10 @@
 // Startar ett spel: laddning, fast tidssteg (room_speed steg/s), ritning, tangentbord och mus.
 import { loadGame } from './loader.js';
 import { drawRoom } from './render.js';
-import { Game } from './game.js';
-import { Audio } from './audio.js';
-import { Film, waitForStart } from './film.js';
+import { Game } from './game.js?v=mobil1';
+import { Audio } from './audio.js?v=mobil1';
+import { Mobil } from './mobil.js';
+import { Film, waitForStart } from './film.js?v=mobil1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -20,12 +21,17 @@ function vkOf(e) {
 export async function startGame(name, canvas, ui, variant) {
   const project = await loadGame(name, variant);
   project.saveKey = `cg:${name}:${variant || 'original'}:`;  // localStorage för save_*/load_*
-  const audio = new Audio(project, `data/${name}/`);
+  const audio = new Audio(project, `data/${name}/`, ui.mobile);
   await audio.load();
   ui.ljud?.(audio);
-  let scale = 1;
+  let scale = 1, mobile, mode = null;
+  const layout = (next) => {
+    mode = next;
+    if (mobile) fit();
+  };
   const view = { w: 640, h: 480 };
   const fit = () => {
+    if (mobile) return mobile.fit(canvas, view, mode);
     const extra = ui.chromeHeight();
     const res = ui.reserve ? ui.reserve() : { w: 0, h: 0 };  // plats för pekknappar
     const s = Math.min((innerWidth - res.w) / view.w, (innerHeight - extra - res.h) / view.h);
@@ -38,18 +44,32 @@ export async function startGame(name, canvas, ui, variant) {
   let game, fusk = null;
   const render = () => {
     game.updateView();
-    const v = game.viewRect();
-    drawRoom(ctx, project, { ...game.roomData, backgrounds: game.backgrounds }, game.instances.filter((i) => !i.deleted), v, (c, i) => game.drawEvent(c, i));
+    const instances = game.instances.filter(i => !i.deleted);
+    const original = game.viewRect();
+    const v = mobile?.camera(canvas, original, instances) || original;
+    game.drawView = v;
+    try {
+      drawRoom(ctx, project, { ...game.roomData, backgrounds: game.backgrounds }, instances, v, (c, i) => {
+        if (mobile?.close && i.object_index === mobile.hud) {
+          c.save(); c.translate(v.x, v.y); mobile.drawHud(c); c.restore();
+          return true;
+        }
+        return game.drawEvent(c, i);
+      });
+    } finally { game.drawView = null; }
     if (fusk) fusk.draw(ctx, v);  // ?fusk=1: blockinnehåll, rörmål, FUSK-markören (motor/fusk.js)
   };
   game = new Game(project, canvas, {
-    audio,
+    audio, layout, mobile: ui.mobile,
     setCaption: ui.setCaption,
     showMessage: ui.showMessage,
     render: () => render(),
     resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); },
   });
+  if (ui.mobile) mobile = new Mobil(game, fit);
   addEventListener('resize', fit);
+  if (mobile) window.visualViewport?.addEventListener('resize', fit);
+  addEventListener('touchend', () => audio.unlock(), { capture: true, passive: true });
 
   // tangentbord
   const gameKeys = new Set([32, 37, 38, 39, 40]);
@@ -74,7 +94,7 @@ export async function startGame(name, canvas, ui, variant) {
   const toRoom = (e) => {
     if (!game.roomData) return;  // Introt har egna pekhändelser innan första rummet finns.
     const r = canvas.getBoundingClientRect();
-    const v = game.viewRect();
+    const v = mobile?.last || game.viewRect();
     game.mouse.x = Math.floor((e.clientX - r.left) / (r.width / canvas.width)) + v.x;
     game.mouse.y = Math.floor((e.clientY - r.top) / (r.height / canvas.height)) + v.y;
   };
@@ -112,7 +132,7 @@ export async function startGame(name, canvas, ui, variant) {
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) (await import('./ultimate.js')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) (await import('./ultimate.js?v=mobil1')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).

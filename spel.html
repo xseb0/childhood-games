@@ -51,10 +51,81 @@
   body.pekskarm { overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
   /* Ingen zoom eller scroll i spelsidan: varken nyp, dubbeltryck eller långtryck på mobilen. */
   html, body { touch-action:none; -webkit-text-size-adjust:100%; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  #zoom { display:none; }
+  .mobil {
+    --vanster:max(10px,env(safe-area-inset-left,0px));
+    --hoger:max(10px,env(safe-area-inset-right,0px));
+    --uppe:max(8px,env(safe-area-inset-top,0px));
+    --nere:env(safe-area-inset-bottom,0px);
+    background:#101a30;
+  }
+  .mobil #skarm { position:fixed; display:block; }
+  .mobil #topp {
+    position:fixed; inset:0 0 auto; padding:var(--uppe) var(--hoger) 8px var(--vanster);
+    z-index:4; pointer-events:none; gap:8px;
+  }
+  .mobil #topp a, .mobil #zoom, .mobil #ljud, .mobil #paus {
+    pointer-events:auto; box-sizing:border-box; width:44px; height:44px; padding:0;
+    border-radius:24px; background:rgba(6,19,44,.68) !important;
+    color:white; border:1px solid #ffffff80 !important; justify-content:center;
+    align-items:center; touch-action:manipulation;
+  }
+  .mobil #topp a { display:flex; font-size:0; }
+  .mobil #topp a::before { content:'←'; font:24px/1 system-ui; }
+  .mobil #rubrik, .mobil:not(.kontroller) #pek, .mobil #zoom .plus { display:none; }
+  .mobil.spelar #zoom { display:flex; }
+  .mobil #zoom.hel .plus { display:inline; }
+  .mobil #ljud { width:auto; min-width:44px; flex-direction:row; left:auto; bottom:auto;
+                 top:var(--uppe); right:calc(var(--hoger) + 52px); }
+  .mobil #ljud button { flex-shrink:0; width:42px; height:42px; }
+  .mobil #ljud:hover:not(.oppen) input { width:0; margin:0; opacity:0; pointer-events:none; }
+  .mobil #ljud.oppen { background:#091730 !important; }
+  .mobil #ljud.oppen input { width:min(27vw,122px); margin:0 2px 0 14px; height:36px; }
+  .mobil #ljud.av { background:#192544 !important; }
+  .mobil:not(.spelar) #ljud.av:not(.oppen) button { display:flex; gap:5px; width:auto; padding:0 12px; }
+  .mobil:not(.spelar) #ljud.av:not(.oppen) button::after { content:'Slå på ljud'; font-weight:600; }
+  .mobil.intro #ljud { right:var(--hoger); }
+  @media (orientation:landscape) {
+    .mobil.intro #ljud { top:auto; bottom:max(10px,var(--nere)); }
+  }
+  .mobil #laddar { position:fixed; bottom:12%; pointer-events:none; }
+  .mobil #skarm[style] ~ #laddar { display:none; }
+  .mobil #ruta, .mobil #fel { position:fixed; z-index:10; }
+  .mobil #pek { z-index:3; padding-inline:var(--vanster) var(--hoger); box-sizing:border-box;
+                bottom:0; padding-bottom:max(13px,var(--nere)); }
+  .mobil #pek button { width:clamp(54px,17vw,74px); height:auto; aspect-ratio:1; padding:0;
+    display:grid; place-items:center; font-size:24px; border:2px solid #ffffff96;
+    background:#24385a; box-shadow:inset 0 -4px 0 #0003; }
+  .mobil #pek button.liten { width:clamp(46px,14vw,60px); font-size:16px; }
+  .mobil #pek button[data-k="38"] { background:#14619f; }
+  .mobil #pek button[data-k="32"] { background:#93422c; }
+  .mobil #pek button.nere { background:#eeb83b; color:#142347; }
+  @media (orientation:portrait) {
+    .mobil #pek { padding-top:14px; padding-bottom:calc(18px + var(--nere)); align-items:center; }
+    .mobil #pek .grupp { align-items:center; }
+    .mobil #pek .grupp:last-child > button { transform:translateY(-8px); }
+  }
+  @media (orientation:landscape) {
+    .mobil.spelar #ljud.oppen input {
+      position:absolute; top:48px; right:0; margin:0; background:#091730;
+      border-radius:20px; box-shadow:0 0 0 5px #091730;
+    }
+    .mobil #pek { padding-bottom:20vh; padding-bottom:max(20dvh,var(--nere)); }
+    .mobil #pek button { width:clamp(50px,17vh,72px); background:rgba(6,19,44,.42); }
+    .mobil #pek button.liten { width:clamp(44px,14vh,56px); }
+    .mobil #pek button[data-k="38"] { background:rgba(0,66,136,.52); }
+    .mobil #pek button[data-k="32"] { background:rgba(163,55,14,.58); }
+    .mobil #pek button.nere { background:#eeb83bcc; }
+    .mobil #pek .grupp:last-child { align-items:center; }
+    .mobil.spelar #topp a { display:none; }
+  }
 </style>
 </head>
 <body>
-<div id="topp"><a href="index.html">← All games</a><span id="rubrik"></span><span id="fps"></span></div>
+<div id="topp"><a href="index.html">← All games</a><button type="button" id="zoom" aria-label="Visa hela spelvyn">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+    <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="plus" d="M10 7v6"/>
+  </svg></button><span id="rubrik"></span><span id="fps"></span></div>
 <canvas id="skarm" tabindex="0"></canvas>
 <div id="laddar">Loading …</div>
 <div id="fel"></div>
@@ -66,7 +137,7 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
 <script type="module">
-import { startGame } from './motor/main.js';
+import { startGame } from './motor/main.js?v=mobil1';
 
 const q = new URLSearchParams(location.search);
 
@@ -78,7 +149,7 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || e.sc
 let senasteTryck = 0;
 document.addEventListener('touchend', (e) => {
   const nu = Date.now();
-  if (nu - senasteTryck < 350 && !e.target.closest('#ruta')) e.preventDefault();
+  if (nu - senasteTryck < 350 && !e.target.closest('#ruta, #ljud, #topp, #paus')) e.preventDefault();
   senasteTryck = nu;
 }, { passive: false });
 const namn = q.get('spel') || 'tomtenissar';
@@ -89,7 +160,11 @@ if (q.get('fps') === '1') fpsEl.style.display = '';
 
 const ruta = document.getElementById('ruta');
 let titel = namn;
+const pekskarm = q.get('pek') === '1' || matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches;
+const mobile = pekskarm && namn === 'goombas' && q.get('variant') === 'ultimate';
+if (mobile) document.body.classList.add('mobil', 'pekskarm', 'intro');
 const ui = {
+  mobile,
   chromeHeight: () => document.getElementById('topp').offsetHeight + 8,
   // Plats för pekknapparna: på sidorna i liggande läge, under spelet i stående.
   reserve: () => {
@@ -102,18 +177,34 @@ const ui = {
   ljud: (audio) => {
     const l = document.getElementById('ljud'), rad = l.querySelector('input'), knapp = l.querySelector('button');
     let stang = 0;
-    const visa = () => { l.classList.toggle('av', audio.mute || audio.volym === 0); rad.value = audio.mute ? 0 : Math.round(audio.volym * 100); };
+    const av = () => audio.waitForSound || audio.mute || !audio.volym ||
+      (mobile && !audio.paused && audio.ac.state !== 'running');
+    const visa = () => {
+      l.classList.toggle('av', av());
+      knapp.setAttribute('aria-pressed', String(!av()));
+      if (mobile) knapp.setAttribute('aria-label', av() ? 'Slå på ljud' : 'Stäng av ljud');
+      rad.value = audio.mute || audio.waitForSound ? 0 : Math.round(audio.volym * 100);
+    };
+    audio.ac.addEventListener('statechange', visa);
     const oppna = () => { l.classList.add('oppen'); clearTimeout(stang); stang = setTimeout(() => l.classList.remove('oppen'), 3000); };
-    const vaxla = () => { audio.setVolym(audio.volym || 0.5, !(audio.mute || audio.volym === 0)); visa(); };
-    knapp.addEventListener('click', () => { audio.unlock(); vaxla(); oppna(); knapp.blur(); canvas.focus(); });
-    rad.addEventListener('input', () => { audio.unlock(); audio.setVolym(rad.value / 100, false); visa(); oppna(); });
+    const vaxla = () => {
+      const enable = av();
+      audio.chooseSound(audio.volym || 0.5, !enable);
+      if (mobile && enable && !audio.paused) {
+        const id = audio.project.sounds.findIndex(s => s?.name === 'Grab_coin');
+        if (id >= 0) audio.confirmSound(id);
+      }
+      visa();
+    };
+    knapp.addEventListener('click', () => { vaxla(); oppna(); knapp.blur(); canvas.focus({preventScroll:true}); });
+    rad.addEventListener('input', () => { audio.chooseSound(rad.value / 100, false); visa(); oppna(); });
     rad.addEventListener('change', () => { rad.blur(); canvas.focus(); });
     // Spelet ska inte se klicken (introt startar annars på dem)
     for (const ev of ['pointerdown', 'pointerup', 'click', 'touchend']) l.addEventListener(ev, (e) => e.stopPropagation());
     addEventListener('keydown', (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'm' && e.key !== 'M')) return;
       if (window.__spel?.ultimate?.mode === 'namn') return;   // M är en bokstav när man skriver sitt namn
-      e.preventDefault(); e.stopImmediatePropagation(); audio.unlock(); vaxla(); oppna();
+      e.preventDefault(); e.stopImmediatePropagation(); vaxla(); oppna();
     }, true);
     l.classList.add('finns'); visa();
   },
@@ -168,12 +259,12 @@ function pekknappar(game) {
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // pekskärm: grov pekare eller ingen hovring (telefoner, surfplattor); ?pek=1 tvingar fram knapparna
-  const pekskarm = q.get('pek') === '1' || matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches;
   if (pekskarm) { pek.classList.add('aktiv'); document.body.classList.add('pekskarm'); dispatchEvent(new Event('resize')); }
 }
 
 try {
   const game = await startGame(namn, canvas, ui, q.get('variant'));
+  document.body.classList.remove('intro');
   pekknappar(game);
   document.getElementById('laddar').remove();
   canvas.focus();

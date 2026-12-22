@@ -153,7 +153,16 @@ export const FUNCS = {
   draw_set_text_scale: (g, c, [s]) => { const d = dc(g); if (d) d.scale = Math.max(1, Math.round(s)); return 0; },
   draw_text: (g, c, [x, y, str]) => { const d = dc(g); if (d) text(d, x, y, str, d.color); return 0; },
   // Text med svart skugga ett steg ner till höger: läsbar mot alla bakgrunder.
-  draw_text_shadow: (g, c, [x, y, str]) => { const d = dc(g); if (d) { text(d, x + d.scale, y + d.scale, str, 0); text(d, x, y, str, d.color); } return 0; },
+  draw_text_shadow: (g, c, [x, y, str]) => {
+    const d = dc(g);
+    if (!d) return 0;
+    if (g.ui.mobile && d.scale >= 2) {
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) text(d, x + dx, y + dy, str, 0);
+    }
+    text(d, x + d.scale, y + d.scale, str, 0);
+    text(d, x, y, str, d.color);
+    return 0;
+  },
   string_width: (g, c, [str]) => textWidth(str, g.dc ? g.dc.scale : 1),
   string_height: (g, c, [str]) => textHeight(str, g.dc ? g.dc.scale : 1),
   draw_rectangle: (g, c, [x1, y1, x2, y2, outline]) => {
