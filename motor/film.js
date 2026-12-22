@@ -99,7 +99,8 @@ function ram(spr) {
 }
 
 export class Film {
-  constructor({ project, ctx, audio, resize, mobile }) {
+  constructor({ project, ctx, audio, resize, mobile, elapsed }) {
+    this.elapsed = elapsed;
     this.mobile = mobile;
     this.p = project; this.ctx = ctx; this.audio = audio; this.resize = resize;
   }
@@ -155,7 +156,9 @@ export class Film {
       let last = performance.now(), acc = 0;
       const tick = (now) => {
         if (this.klar) return;
-        acc += Math.min(250, now - last); last = now;
+        const dt = this.elapsed(now, last); last = now;
+        if (!dt) { requestAnimationFrame(tick); return; }
+        acc += Math.min(250, dt);
         while (acc >= STEG * 1000) { this.step(); acc -= STEG * 1000; if (this.klar) return; }
         this.draw();
         requestAnimationFrame(tick);

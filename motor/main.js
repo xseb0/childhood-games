@@ -4,7 +4,7 @@ import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
 import { Audio } from './audio.js?v=mobil1';
 import { Mobil } from './mobil.js?v=mobil3';
-import { Film, waitForStart } from './film.js?v=mobil3';
+import { Film, waitForStart } from './film.js?v=paus1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -24,8 +24,13 @@ export async function startGame(name, canvas, ui, variant) {
   const audio = new Audio(project, `data/${name}/`, ui.mobile);
   await audio.load();
   ui.ljud?.(audio);
-  let scale = 1, mobile, mode = null;
+  // Spel, film och karta har egna bildslingor. Ingen ska hinna ikapp
+  // tiden i bakgrunden när webbläsaren åter börjar leverera bildrutor.
+  let away = false, activeSince = 0;
+  const elapsed = (now, last) => away ? 0 : Math.max(0, now - Math.max(last, activeSince));
+  let scale = 1, mobile, ultimate, mode = null;
   const layout = (next) => {
+    if (mode === 'paus' && !next) activeSince = performance.now();
     mode = next;
     if (mobile) fit();
   };
@@ -60,7 +65,7 @@ export async function startGame(name, canvas, ui, variant) {
     if (fusk) fusk.draw(ctx, v);  // ?fusk=1: blockinnehåll, rörmål, FUSK-markören (motor/fusk.js)
   };
   game = new Game(project, canvas, {
-    audio, layout, mobile: ui.mobile,
+    audio, layout, elapsed, mobile: ui.mobile,
     setCaption: ui.setCaption,
     showMessage: ui.showMessage,
     render: () => render(),
@@ -70,6 +75,34 @@ export async function startGame(name, canvas, ui, variant) {
   addEventListener('resize', fit);
   if (mobile) window.visualViewport?.addEventListener('resize', fit);
   addEventListener('touchend', () => audio.unlock(), { capture: true, passive: true });
+
+  if (name === 'goombas' && project.variant?.ultimate) {
+    const leave = () => {
+      if (away) return;
+      away = true;
+      game.keys.clear(); game.pressed.clear(); game.released.clear();
+      game.mouse.buttons.clear(); game.mouse.pressed.clear();
+      audio.setPaused(true);
+      if (game.roomData) ultimate?.paus(true);
+    };
+    const back = () => {
+      if (!away || document.hidden) return;
+      away = false;
+      activeSince = performance.now();
+      // En bana väntar på Fortsätt. Film, karta och bonus behåller sitt läge.
+      if (ultimate?.mode !== 'paus') audio.setPaused(false);
+    };
+    addEventListener('blur', leave);
+    addEventListener('focus', back);
+    addEventListener('pagehide', leave);
+    addEventListener('pageshow', back);
+    document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+    // Ett tryck kan vara första tecknet på återkomst i en mobil webbläsare.
+    // Återställ klockan innan pausmenyn hanterar spelarens val.
+    addEventListener('pointerdown', back, true);
+    addEventListener('keydown', back, true);
+    if (document.hidden || (window === window.top && !document.hasFocus())) leave();
+  }
 
   // tangentbord
   const gameKeys = new Set([32, 37, 38, 39, 40]);
@@ -122,7 +155,7 @@ export async function startGame(name, canvas, ui, variant) {
   // Intro (Ultimate): startskärm (för ljudet), sedan filmen. ?intro=0 hoppar över (för test).
   if (project.intro && !startRum && new URLSearchParams(location.search).get('intro') !== '0') {
     game.modal = true;
-    const film = new Film({ project, ctx, audio, mobile, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
+    const film = new Film({ project, ctx, audio, mobile, elapsed, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
     window.__spel.film = film;
     const [w, h] = project.intro.vy || [640, 480];
     film.resize(w, h);
@@ -132,7 +165,7 @@ export async function startGame(name, canvas, ui, variant) {
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) (await import('./ultimate.js?v=mobil3')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=paus1')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).
@@ -141,17 +174,18 @@ export async function startGame(name, canvas, ui, variant) {
   }
 
   // stegloop
-  await window.__spel.ultimate?.karta?.vantar;
+  await ultimate?.karta?.vantar;
   const fps = { frames: 0, steps: 0, t: performance.now(), shown: 0, stepsShown: 0 };
   let acc = 0;
   let last = performance.now();
   game.restart();
   render();
-  window.__spel.ultimate?.kartaOmFramsteg();
+  ultimate?.kartaOmFramsteg();
+  if (away) ultimate?.paus(true);  // fliken doldes redan under laddningen
   const tick = (now) => {
-    let dt = now - last;
+    const dt = elapsed(now, last);
     last = now;
-    if (game.modal || now < game.frozenUntil) { acc = 0; requestAnimationFrame(tick); return; }
+    if (away || game.modal || now < game.frozenUntil) { acc = 0; requestAnimationFrame(tick); return; }
     const stepMs = 1000 / (game.roomData.speed || 30);
     acc += Math.min(dt, 250);
     let stepped = false;

@@ -225,7 +225,8 @@ class Ultimate {
       this.loop = true; let last = performance.now();
       const f = (now) => {
         if (!this.mode) { this.loop = false; return; }
-        this.tick(Math.min(100, now - last)); last = now;
+        const dt = g.ui.elapsed(now, last); last = now;
+        if (dt) this.tick(Math.min(100, dt));
         requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
@@ -280,10 +281,12 @@ class Ultimate {
   blink() { return Math.floor(this.t * 2.5) % 2 === 0; }
 
   // ---------- paus ----------
-  paus() {
+  paus(automatisk = false) {
+    if (automatisk) clearTimeout(this.tyst);
     if (this.mode || this.game.modal) return;
-    this.play('paus');
     this.open('paus', { val: 0 });
+    if (automatisk) return;  // ljudet stoppades direkt vid fokusförlust
+    this.play('paus');
     // musiken fryser med hela ljudet; vänta in pausljudet först
     clearTimeout(this.tyst);
     this.tyst = setTimeout(() => { if (this.mode === 'paus' && this.audio.ac) this.audio.setPaused(true); }, 180);

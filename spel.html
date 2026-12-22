@@ -138,7 +138,7 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
 <script type="module">
-import { startGame } from './motor/main.js?v=mobil3';
+import { startGame } from './motor/main.js?v=paus1';
 
 const q = new URLSearchParams(location.search);
 
@@ -263,6 +263,7 @@ function pekknappar(game) {
     for (const id of fingrar.keys()) slapp(id);
   }
   addEventListener('blur', slappAlla);
+  addEventListener('pagehide', slappAlla);
   document.addEventListener('visibilitychange', () => { if (document.hidden) slappAlla(); });
 
   for (const b of pek.querySelectorAll('button')) {
