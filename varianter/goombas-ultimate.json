@@ -2344,6 +2344,25 @@
      "kod": "vag += 0.12;\ndraw_sprite(spr_Flaggstang, 0, x - 5, y - 140);\nif (visar == 0) draw_sprite(spr_Marioflagga, floor(vag) mod 4, x + 1, y - 130 + my);\nif (visar == 2) draw_sprite(spr_Goombaflagga, floor(vag) mod 4, x + 1, y - 130 + gy);"
     }
    ]
+  },
+  {
+   "namn": "Fallucka",
+   "sprite": "spr_Fallucka",
+   "djup": 2,
+   "solid": true,
+   "handelser": [
+    {
+     "typ": "create",
+     "mal": 0,
+     "kod": "image_speed = 0; image_index = 0; tid = 0;"
+    },
+    {
+     "typ": "step",
+     "mal": 0,
+     "kod": "if (tid == 0) {\n  gruv_spelarlage();\n  if (nt_pyb != y - 1) exit;\n  if (nt_p.bbox_right < x || nt_p.bbox_left >= x + 48) exit;\n}\ntid += 1;\n\nif (tid <= 36) {\n  if (tid == 1 || tid == 16 || tid == 26 || tid == 33) sound_play(tick_lina);\n  image_index = 1;\n  if ((tid >= 16 && tid <= 21) || (tid >= 26 && tid <= 29) || tid >= 33) image_index = 2;\n  exit;\n}\nsolid = 0;\nif (tid == 37) sound_play(slapp);\nif (tid <= 42) { image_index = 3 + floor((tid - 37) / 2); exit; }\n\nimage_index = 6; image_alpha = 0.6;\nif (tid <= 102) exit;\nif (place_meeting(x, y, Goomba_go) || place_meeting(x, y, Goomba_flower_go) ||\n    place_meeting(x, y, Yoshi_boss) || place_meeting(x, y, Rullagg) || place_meeting(x, y, Yoshi_unge)) {\n  tid = 102; exit;\n}\nimage_alpha = 1;\nif (tid <= 108) { image_index = 7; exit; }\nif (tid <= 114) { image_index = 5 - floor((tid - 109) / 2); exit; }\nsolid = 1; image_index = 0; tid = 0;"
+    }
+   ],
+   "yoshi": true
   }
  ],
  "utoka_handelser": [
@@ -7749,6 +7768,25 @@
    "hojd": 30,
    "precise": false,
    "flagga": true
+  },
+  {
+   "namn": "spr_Fallucka",
+   "bilder": [
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_0.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_1.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_2.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_3.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_4.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_5.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_6.png",
+    "ultimate/goombas/grafik/yoshi/spr_Fallucka_7.png"
+   ],
+   "bredd": 48,
+   "hojd": 16,
+   "xorigin": 0,
+   "yorigin": 0,
+   "precise": false,
+   "yoshi": true
   }
  ],
  "lagg_till": [
@@ -8895,7 +8933,8 @@
     "9": "Rullagg",
     "Q": "Yoshi_boss",
     "A": "Bossport",
-    "J": "Bossgrind"
+    "J": "Bossgrind",
+    "~": "Fallucka"
    },
    "vy": {
     "w": 700,
@@ -11336,6 +11375,14 @@
   "../../ultimate/goombas/grafik/flagga/spr_Goombaflagga_1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAeCAYAAABE4bxTAAABDElEQVR42u3XzQ3CMAwF4Bw7AoNwYAzGYQTG4MgIjMIIjJAblSpFcoJ/nu2AhKDSu1H7U9KatJQfuJ5C0gVCqY/blutx18UDfLkZSWuMhLtfW8m3IBCUgCxTIefDEkZBIKu5Fi/KBEUhFiwEmgHxokTQTMw4DqaAaGEvhN5noViQtDJcAwRSa93CbV0K1ApbMA4jgUaUCeoeSlLcWin6uxGkrVIIJDX5gzygcYu1mRQGWU2iQzIFCjXPbhlFWYUjcygFQuYQOpfCg5FDIRPaemaQ/zP38QNqfr/0cZyJYge0saGVyAHttF/UuEDMirQatGYKxMKMoDVp3CAEJ719LtDkQB+kGuhrP7k/cq0E6zW5qI1O3wAAAABJRU5ErkJggg==",
   "../../ultimate/goombas/grafik/flagga/spr_Goombaflagga_2.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAeCAYAAABE4bxTAAABHUlEQVR42u2Xyw3CMBBEc0wJFMKBMiiHEiiDIyVQCiVQgm+JbMWSs9m/1xcg0lzi3fHLR2N7mn70WhiZijUS/W7neXleT6gwv9JQRTVCpc+rCBrW+62n1tcMVCfzKgyoF0QLpQLizO+XWXVPCyUCcSAaWaFYoB4QLZwaKBomz4FBuYGqaTW2wrR9HBQKRL0ZmDdakJJNKcUDZdMsCewQlFsf9T+ZgHYmmzGEkt7McCDqqS21fyBYy2WSGwj+R2IQMrVhQO6UJj6ZORixJ/bAUDnkSuqIHIKbt+7F1QKAjQ/bfkSs9PEbtPdjp8PkYLzthftsOB8KhIkDEkWAYFIDUQsvCojUDAMS4QgI7lyHAvUIgmhPp8zBMvyY/F3XCi9XHUlm4QX3AAAAAElFTkSuQmCC",
   "../../ultimate/goombas/grafik/flagga/spr_Goombaflagga_3.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAeCAYAAABE4bxTAAABGklEQVR42u3X3Q3CIBQF4D52BAfxwTEcxxEcw0dHcBRHcATebCRC8MK53B+s0djkJEYpfG3tBabpf+TjDgJ/sEYEOGznmPN+k5NB6YvUiKY8KSXcLs0gqKRvNQghWikHQv2aQRpIK6mPISBuoONuriLBmUEaiBUlBlkgFpgINAIjgZlBj07T6zsa1gWhO0PrihRB2w8DhRBipDDUzgV6ud1PEEX1IOkc9OjcIDRIC1RexMdAkra/CaL/I/b1XgukqjkM3lwYWwN4kG6QpA716hK9EDrBmiZXTYVGdSh+bsz4ruWH5fFkmHf5AWf+64lNb1LllrMZxDWqUB1QFSFGBVKtrQFI0r8aZF34M4O/f6OIEIoN5Xpb5K88FrxqEiW0Aq/aAAAAAElFTkSuQmCC",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_0.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAACKUlEQVR4AdXBIY6rQACA4X82lTSZcdQhK1ZU9gg9wh6hggPgyDgOgOgReoSRyEqaIFZOFTgmAc+DzbIhTV/Teave9wm+ySAc8OD6RrAgg3DAg+sbwYIMwgEPrm8EI8FIBuFQdjU+dusNrm8EIxmEQ9nV+NitN7i+EYxkEA5lV+Njt97g+kYIGYRD2dUcb1d8mFOBzDMmZVdzvF3xYU4FMs+YlF3N8XbFhzkVyDxjxcLlI+MV+3PCI5ePjFfszwmPXD4yXrE/J8xW3DscmLVpxERpyw9jeOpwYNamEROlLT+M4anDgVmbRkyUtvwwhqU3/nMrHmjTiKU2jZgobXlFm0YstWnERGnLK9o0YqlNIyZKW+69MdqtNywpbbmntGVJ5hmz3XrDktKWe0pblmSeMdutNywpbbmntGVJ5hmTt7ba8ojSlpnSlkfaaktbbXlEactMacsjbbWlrbY8orRlprTlkbbaslLvn/yN0pZn1PsnzyhteUa9f/KM0pZn1PsnK0ZlV3O8XfliDK9wcYLMMyZlV3O8XfliDK9wcYLMMyZlV3O8XfliDK9wcYLMM1Ys7M8Jv7E/J/zG/pzga8U3cyr4DXMq+A1zKvgXQgbh4OIEWVzwVhVMXJwgiwveqoKJixNkccFbVSAYySAcXJzgQ+YZrm8EIxmEg4sTfMg8w/WNYCSDcHBxgg+ZZ7i+EYJvMggHPLi+ESzIIBzw4PpGsCCDcMCD6xvB6A/CPOEXmk8TZwAAAABJRU5ErkJggg==",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAACJ0lEQVR4AdXBIY6zTACA4Xc2CARNwI3EUbGCI4ys3COM7AEwe4KuqFi7jiNUIpGViIqOqxwHBMQ6PkiWhDT8DbTqfx7BH9+THStUrRVM+J7sWKFqrWDC92THClVrBT1Bz/dkVzYZawSbHVVrBT3fk13ZZKwRbHZUrRX0fE92ZZOxRrDZUbVWCN+TXdlkYPasUednwkQyKJsMzJ416vxMmEgGZZOB2bNGnZ8JE4nDxOdHwRKHU8ycz4+CJQ6nmDmfHwVLHE4xI4c7Ov5lFKU5A6MVo7RweUTHv4yiNGdgtGKUFi6P6PiXUZTmDIxWjNLCZeqN/zmHGVGaMxWlOQOjFUtEac5UlOYMjFYsEaU5U1GaMzBace+NXrDZMWW04p7RiqkwkYyCzY4poxX3jFZMhYlkFGx2TBmtuGe0YipMJIO38rJljtGKkdGKOeVlS3nZMsdoxchoxZzysqW8bJljtGJktGJOedniBO9X/ovRikeC9yuPGK14JHi/8ojRikeC9ysOvbLJwOwZpIXLErejJUwkg7LJwOwZpIXLErejJUwkg7LJwOwZpIXLErejJUwkDhOHU8wrDqeYVxxOMWs5/KnzM6+o8zOvqPMzz3Do1T8xX98uz6p/Yr6+XZ5V/8R8fbs8Q9DzPdndjpY1wkRStVbQ8z3Z3Y6WNcJEUrVW0PM92d2OljXCRFK1Vgj++J7sWKFqrWDC92THClVrBRO+JztWqFor6P0DflzXPgFo580AAAAASUVORK5CYII=",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_2.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAACM0lEQVR4AdXBIY6rQACA4X82FSMQg4OkB6joATgGYhPCDZAcYeXKlcg6QrKCY3CAiuInYdwgEON4NNkmhJCms6ve9wl+qCCa8TBORrCigmjGwzgZwYoKohkP42QEC8FCBdFsdYmP8PjFOBnBQgXRbHWJj/D4xTgZwUIF0Wx1iY/w+MU4GSFUEM1Wl1Be8NF3hkRL7qwuobzgo+8MiZbcWV1CecFH3xkSLTmwkreOV9SpZE/eOl5Rp5I9eet4RZ1KHg5spNLxTOskz6TS8UzrJM+k0vFM6yRrbzyRDQXZUPBb2VCQDQW/lQ0F2VDwzBv/OaGCaGZh3xV560ilIxsK9jRxReskdSoJv0fW7Lsibx2pdGRDwZ4mrmidpE4l4ffImn1X5K0jlY5sKNjTxBWtk9SpJPweuXuz1xNbTVyx1cQVW/Z6wl5PbDVxxVYTV2zZ6wl7PbHVxBVbTVyxZa8n3sLzjT1NXPHQxBV7wvON8HxjTxNXPDRxxZ7wfCM839jTxBUPTVyxJzzfECqIZqtLKC/kreMVdSrpO0OiJXdWl1BeyFvHK+pU0neGREvurC6hvJC3jlfUqaTvDImWHFipU8lf1KnkL+pU4uvAj74z/EXfGf6i7wy/cWDRJ598GIU/x12ffPJhFP4cd33yyYdR+HMIFiqI5u7o8JFoyTgZwUIF0dwdHT4SLRknI1ioIJq7o8NHoiXjZITghwqiGQ/jZAQrKohmPIyTEayoIJrxME5GsPgHbgvxjJiP5zkAAAAASUVORK5CYII=",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_3.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAADH0lEQVR4AZXBIW7zPBzA4d//VUGAgcMcKQcY2AF6jLFqNyg0LBwcLAwcm8J6jBxgYOWWamYDgzC/jpR8ivb2m5rnEWZamcwsJi8UWplMEZMXCq1MZhaTF1a0MplZTF4otDKZIiYvFFqZzCwmL6xoZTKzmLxQaGUyRUxeKLQymVlMXih2FFqZHJxlIfrEJDjLRPSJSXCWRd2ec0xeKLQyOTjLQvSJSXCWiegTk+Asi7o955i8UGhlcnCWhegTk+AsE9EnJsFZFnV7zjF5EWZamcwGMXlhRSuT2SAmL6xoZTIbxOSFQii0Mjk4yxZ1eyYmLxRamRycZYu6PROTFwqtTA7OskXdnonJi2hlcnAW7AdbXAfP3lVMgrNgP9jiOnj2rmISnAX7wRbXwbN3FTtWXi8jL9XI4nA7MumbjsVlrPh8qbjn9TLyUo0sDrcjk77pWFzGis+XinteLyMv1cjicDsy6ZuOxWWs+HypWOy443A7sna4HZn0TccjDrcja4fbkUnfdDzicDuydrgdmfRNx09/KOr2zFrfdPzUNx1re1exqNsza33T8VPfdKztXcWibs+s9U3HT33TsbZ3FZM/4euJe/qmY9E3HfeEryfC1xP39E3Hom867glfT4SvJ+7pm45F33TcE76e2NXP3/yfvun4Tf38zW/6puM39fM3v+mbjt/Uz9/sKIKzYD+YXMaKRwztyN5VTIKzYD+YXMaKRwztyN5VTIKzYD+YXMaKRwztyN5V7JhdB8+b4SHXgX9cB8+b4SHXgX9cB8+b4SHXgf8IhVYmD+3IFntXEZMXCq1MHtqRLfauIiYvFFqZPLQjW+xdRUxehJlWJrNBTF5Y0cpkNojJCytamcwGMXmhEAqtTA7OshB9Eooc3zOF6JNQ5PiemdXtmZi8UGhlcnCWheiTUOT4nilEn4Qix/fMrG7PxOSFQiuTg7MsRJ+EIsf3TCH6JBQ5vmdmdXsmJi/CTCuTmcXkhUIrkyli8kKhlcnMYvLCilYmM4vJC4VWJlPE5IVCK5OZxeSFFa1MZhaTFwqtTKaIyQuFViYzi8kLxV8HGm8salLeygAAAABJRU5ErkJggg==",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_4.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAAC1ElEQVR4AdXBIW7zShQG0O9WDxTcSNfsQrMGGnQBgYFdgmEXENIVlHQDZVlCoWFgQYFBiFngsJnIA8q+N5ZsyaDE8D9HMDN1YpZyEBSmThQpB0Fh6sQs5SBYMXVilnIQFKZOFCkHQWHqxCzlIFgxdWKWchAUpk4UKQdBYerELOUgKP5DYeqMY4eFSINJHDtMRBpM4thhUe2OTDkIClNnHDssRBpM4thhItJgEscOi2p3ZMpBUJg649hhIdJgEscOE5EGkzh2WFS7I1MOAlMn2RMbkT1NnaZOsic2InuaOk2dZE9sRPY0dT7gHyeYmTqxQcpBsGLqxAYpB8GKqRMbpBwEhaAwdcaxwxbV7oiUg6AwdcaxwxbV7oiUg6AwdcaxwxbV7oiUg4ipM44dMLxii/vlG/XJMYljBwyv2OJ++UZ9ckzi2AHDK7a4X75Rnxxi6kQRf2q8vfRom19Mns4XrA3tAZNz/4j3rwbV8w1r8afG20uPtvnF5Ol8wdrQHjA59494/2pQPd+wFn9qvL30aJtfTJ7OF6wN7QGTc/+I968G1fMNk4d43eMvQ3vAYmgP+Eu87hGve/xlaA9YDO0Bf4nXPeJ1j78M7QGLoT3gL/G6h5g649jh/tlgq/rkmMSxw/2zwVb1yTGJY4f7Z4Ot6pNDUJg6bx8BW9QnR8pBUJg6bx8BW9QnR8pBUJg6bx8BW9QnR8pBBDNTJzZIOQhWTJ3YIOUgWDF1YoOUg2Bi6iR7YiOyp6nT1En2xEZkT1OnqZPsiY3InqbOB/zjBIWpM44dFiKNoCB7ohBpBAXZE7Nqd0TKQVCYOuPYYSHSCAqyJwqRRlCQPTGrdkekHASFqTOOHRYijaAge6IQaQQF2ROzandEykEEM1MnZikHQWHqRJFyEBSmTsxSDoIVUydmKQdBYepEkXIQFKZOzFIOghVTJ2YpB0Fh6kSRchAUpk7MUg6C4n8Sz3vaxUDiMQAAAABJRU5ErkJggg==",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_5.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAAB00lEQVR4Ae3BwYnlMBAE0Kphjm1o3zoMh+EUJxOHoTB0swbrXtsGGXwVe9mF/x4xuIUwtF6J5BZCar0SyS2EofVKvLiFMLReieQWQmq9EskthKH1Sry4hTC0XonkFkJqvRLJLYSh9UqkbyS30HkdeJAbbud14EZuuJ3Xgce67Gq9EsktdF4HHuSG23kduJEbbud14LEuu1qvRHILndeBB7nhdl4HbuSG23kdeKzLrtYr4RaSijBJKnILuYWkIkySitxCbiGpCJOkIrfQFz4+/goxuIUwofVKvLiFMKH1Sry4hTCh9UokIrmFzuvAjHXZ0XolklvovA7MWJcdrVciuYXO68CMddnReuU3ht+fDXMCb78/G+YE3n5/NswJ3IjBLYQJrVfixS2ECa1X4sUthAmtV+LjX+AWkoowSSpyC7mFpCJMkorcQm4hqQiTpCK30Bf+c0RyC53XgQe5EUkqQiI3IklFGNZlR+uVSG6h8zrwIDciSUVI5EYkqQjDuuxovRLJLXReBx7kRiSpCInciCQVYViXHa1XEoNbCEPrlUhuIaTWK5HcQhhar8SLWwhD65VIbiGk1iuR3EIYWq/Ei1sIQ+uVSG4hpNYrkdxCGFqvRPoDODwMXc9ZXcQAAAAASUVORK5CYII=",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_6.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAAB1ElEQVR4Ae3BsY3jMBAF0D/GBQomGAMOxh04cHEqgSWwOAfuQAwEmAEDZv9GAAU4lTY4HLDvCQZTJ4baiiCYOhFqK4Jg6sRQWxF8MXViqK0IgqkTobYiCKZODLUVwRdTJ4baiiCYOhFqK4Jg6sRQWxGEPwimzrQu2M2TYJPWBZt5EmzSumCXbnfWVgTB1JnWBbt5EmzSumAzT4JNWhfs0u3O2oogmDrTumA3T4JNWhds5kmwSeuCXbrdWVsRmDpzJ3FQ7qSp09SZO4mDcidNnabO3EkclDtp6rzg16+fMXXiJFOnqRMnmTpNnTjJ1HlBMHXiIFMnBlMnDjJ1YjB14iBTJ8Ll83rgrM/rgc/rgbM+rwc+rwfO+rwe+HN9vnHW9fnGT1yfb/zE9fnGr3/O1Jk7iYNyJ02dps7cSRyUO2nqNHXmTuKg3ElT5wX/OUEwdaZ1wW6eRBByJxHmSQQhdxJDut1RWxEEU2daF+zmSQQhdxJhnkQQcicxpNsdtRVBMHWmdcFunkQQcicR5kkEIXcSQ7rdUVsRwWDqxFBbEQRTJ0JtRRBMnRhqK4Ivpk4MtRVBMHUi1FYEwdSJobYi+GLqxFBbEQRTJ0JtRRBMnRhqK4LwFwps9L/59wkwAAAAAElFTkSuQmCC",
+  "../../ultimate/goombas/grafik/yoshi/spr_Fallucka_7.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAABl0lEQVR4Ae3BMW7kMAxA0c9BDiRVUicdneqoSroRQ2NsYJDOTrFYIO8Jp2TqnHbtQkimTti1CyGZOqddu/AhmTqnXbsQkqkTdu1CSKbOadcufEimzmnXLoRk6oRduxCSqXPatQvhi5BMfZXGRXhbpXEQ3lZpXLKp79qFkEx9lcZFeFulcRDeVmlcsqnv2oWQTH2VxkV4W6VxEN5WaVyyqe/aRZKpr9KQwA0e8hwcVmlI4AYPeQ4OqzQkcIOHPAcv/vz5nWTqPJRMPZk6DyVTT6bOQ8nUX4Rk6tyUTJ1TMnVuSqbOKZk6NyVTJ7xWaTy1SmOVxlOrNFZpPLVK4yvPwVN5Dn4jz8Fv5Dn4869JMvVVGhK4wUOeg8MqDQnc4CHPwWGVhgRu8JDn4MV/TgjJ1FdpXCQQPBAkEDxwynOwaxdCMvVVGhcJBA8ECQQPnPIc7NqFkEx9lcZFAsEDQQLBA6c8B7t2+SLs2iWbOj/kOfiU5+CyaxdOu3bJps4PeQ4+5Tm47NqF065dsqnzQ56DT3kOLrt2IXwD3kHpgPEnCf0AAAAASUVORK5CYII=",
   "../../ultimate/goombas/grafik/toad/spr_Toad_0.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAVCAYAAABPPm7SAAAA8ElEQVR42qWUIRLDIBBFOUZlZWRkjxJZWRmZI3CESmRlj1AZGRlZmSPgaJfJZxZ2AyLiD2HZ/4CwYIwN5pT0oAmqmoA90XsftXV9FPoqiJu50Y+PBOCQeV5ySAnQzCTHxiXgH8AspRFmDnB8KwA4Ze+lmZZPUgEwa4IRstZJQPo5FcEsAfwIl09qte/MrNVBDbA9J1kLGoD07u5R6GeAWiX2wzf4dRT7pxiNXXtbKaR9ydPLR0OavTAj7xCAVQCwulsGyLbCARigZEBgbgOU26gVU/MU7HCJs1KLZBE7us6UwMUBIq4BDl+h2ut09k38AVr8lEf63bhmAAAAAElFTkSuQmCC",
   "../../ultimate/goombas/grafik/toad/spr_Toad_1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAVCAYAAABPPm7SAAAA8ElEQVR42qWUIRLDIBBFOUZlZWRkjxJZWRmZI3CESmRlj1AZGRlZmSPgaJfJZxZ2AyLiD2HZ/4CwYIwN5pT0oAmqmoA90XsftXV9FPoqiJu50Y+PBOCQeV5ySAnQzCTHxiXgH8AspRFmDnB8KwA4Ze+lmZZPUgEwa4IRstZJQPo5FcEsAfwIl09qte/MrNVBDbA9J1kLGoD07u5R6GeAWiX2wzf4dRT7pxiNXXtbKaR9ydPLR0OavTAj7xCAVQCwulsGyLbCARigZEBgbgOU26gVU/MU7HCJs1KLZBE7us6UwMUBIq4BDl+h2ut09k38AVr8lEf63bhmAAAAAElFTkSuQmCC",
   "../../ultimate/goombas/grafik/toad/spr_Toad_2.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAVCAYAAABPPm7SAAAA8ElEQVR42qWUIRLDIBBFOUZlZWRkjxJZWRmZI3CESmRlj1AZGRlZmSPgaJfJZxZ2AyLiD2HZ/4CwYIwN5pT0oAmqmoA90XsftXV9FPoqiJu50Y+PBOCQeV5ySAnQzCTHxiXgH8AspRFmDnB8KwA4Ze+lmZZPUgEwa4IRstZJQPo5FcEsAfwIl09qte/MrNVBDbA9J1kLGoD07u5R6GeAWiX2wzf4dRT7pxiNXXtbKaR9ydPLR0OavTAj7xCAVQCwulsGyLbCARigZEBgbgOU26gVU/MU7HCJs1KLZBE7us6UwMUBIq4BDl+h2ut09k38AVr8lEf63bhmAAAAAElFTkSuQmCC",
