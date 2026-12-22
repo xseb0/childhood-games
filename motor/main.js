@@ -2,9 +2,9 @@
 import { loadGame } from './loader.js';
 import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
-import { Audio } from './audio.js?v=mobil1';
+import { Audio } from './audio.js?v=boss1';
 import { Mobil } from './mobil.js?v=mobil3';
-import { Film, waitForStart } from './film.js?v=spar1';
+import { Film, waitForStart } from './film.js?v=karta2';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -25,7 +25,7 @@ export async function startGame(name, canvas, ui, variant) {
   await audio.load();
   ui.ljud?.(audio);
   const sparkod = name === 'goombas' && project.variant?.karta && new URLSearchParams(location.search).get('fusk') !== '1'
-    ? new (await import('./sparkod.js?v=spar1')).Sparkod(project) : null;
+    ? new (await import('./sparkod.js?v=karta2')).Sparkod(project) : null;
   // Spel, film och karta har egna bildslingor. Ingen ska hinna ikapp
   // tiden i bakgrunden när webbläsaren åter börjar leverera bildrutor.
   let away = false, activeSince = 0;
@@ -169,7 +169,7 @@ export async function startGame(name, canvas, ui, variant) {
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=spar1')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=karta2')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).

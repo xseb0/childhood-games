@@ -1,5 +1,5 @@
 // Ljud: WAV via Web Audio. MIDI via midi.js (enkel egen synt, se PLAN.md beslut 6).
-import { MidiPlayer } from './midi.js';
+import { MidiPlayer } from './midi.js?v=boss1';
 
 // Onlineversionen (claude.ai-artifact) får inte servera .mid. Där ligger musiken som base64 i
 // <fil>.b64.txt bredvid, och den hämtas bara när .mid-filen saknas. Se PLAN.md, logg 2026-11-15.

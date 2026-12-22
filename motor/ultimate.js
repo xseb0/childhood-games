@@ -10,7 +10,7 @@
 //   Topplista:   10 bästa per spel i localStorage (<saveKey>topplista), efter GAME OVER och vunnet spel.
 // För test i dold panel (ingen requestAnimationFrame): window.__spel.ultimate.tick(ms) och .draw().
 import { drawText, FONT_W } from './font.js';
-import { Karta } from './karta.js?v=spar1';
+import { Karta } from './karta.js?v=karta2';
 
 // Alla texter som lagret visar, på ett ställe (översätts i ett svep; pixelfonten har Å, Ä och Ö).
 const TEXT = {

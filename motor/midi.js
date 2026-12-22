@@ -61,10 +61,11 @@ function waveFor(prog) {
 }
 
 export class MidiPlayer {
-  constructor(ac, out, buf, loop, { styrka = 1, slinga = 0 } = {}) {
+  constructor(ac, out, buf, loop, { styrka = 1, slinga = 0, fran = 0 } = {}) {
     this.ac = ac; this.out = out; this.loop = loop;
     this.song = parseMidi(buf);
     if (slinga) { this.song.events = this.song.events.filter((e) => e.time < slinga); this.song.duration = slinga; }  // slingans längd i sekunder (utan tystnad på slutet)
+    this.fran = fran;  // hit hoppar slingan tillbaka (sekunder): introt före spelas bara en gång
     this.gain = ac.createGain();
     this.gain.gain.value = 0.18 * styrka;
     this.gain.connect(out);
@@ -90,7 +91,11 @@ export class MidiPlayer {
       this.idx++;
     }
     if (this.idx >= ev.length && this.t0 + this.song.duration < ahead) {
-      if (this.loop) { this.t0 += this.song.duration; this.idx = 0; } else this.stop();
+      if (this.loop) {
+        const slut = this.t0 + this.song.duration;
+        if (this.fran) for (const key of [...this.voices.keys()]) this.release(key, slut);
+        this.t0 = slut - this.fran; this.idx = this.fran ? ev.findIndex((e) => e.time >= this.fran - 0.001) : 0;
+      } else this.stop();
     }
   }
 

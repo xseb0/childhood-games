@@ -5,8 +5,8 @@
 //   Sparas:   <saveKey>banor = klarade rum (localStorage). ?fusk=1: alla banor öppna, inget sparas.
 import { drawText } from './font.js';
 
-const FART = 90;            // bildpunkter per sekund (kartans egna)
-const STIG_S = 1.1;         // så lång tid tar det att rita en ny stig
+const FART = 260;           // bildpunkter per sekund (kartans egna; 90 var för långsamt)
+const STIG_S = 0.5;         // så lång tid tar det att rita en ny stig
 const T = { liv: 'LIV', bana: 'VÄRLD', start: 'HOPPA = STARTA BANAN', startPek: 'TRYCK PÅ BANAN FÖR ATT STARTA', kort: 'TRYCK PÅ BANAN' };
 
 export class Karta {
@@ -122,7 +122,7 @@ export class Karta {
       if (g.s <= 0 || g.s >= n) { this.plats += g.mot; this.gang = null; const b = this.k.banor[this.plats]; this.x = b.x; this.y = b.y; }
     }
     this.kamX += (this.malKam() - this.kamX) * Math.min(1, dt * 6);
-    if (this.startar) { this.startar += dt; if (this.startar > 0.7) this.u.startaBana(this.k.banor[this.plats].rum); }
+    if (this.startar) { this.startar += dt; if (this.startar > 0.5) this.u.startaBana(this.k.banor[this.plats].rum); }
   }
 
   // ---------- ritning (allt i kartans egna bildpunkter, sedan skalat) ----------
@@ -191,8 +191,8 @@ export class Karta {
     const hint = tall ? h - insets.bottom - 26 : h - 16 * s;
     const prompt = mobile && !tall && w < 820 ? T.kort : this.pek ? T.startPek : T.start;
     if (!this.gang && ny < 0 && !this.startar && Math.floor(t * 1.5) % 3 < 2) u.kantText(c, prompt, w / 2, hint, s, 1);
-    if (this.startar > 0.3) {  // cirkeln stängs om Goomba
-      const p = Math.min(1, (this.startar - 0.3) / 0.36), cx = (this.x - kx) * this.sk, cy = (this.y - 8 + this.oy) * this.sk;
+    if (this.startar > 0.2) {  // cirkeln stängs om Goomba
+      const p = Math.min(1, (this.startar - 0.2) / 0.28), cx = (this.x - kx) * this.sk, cy = (this.y - 8 + this.oy) * this.sk;
       c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, w, h); c.arc(cx, cy, Math.max(0.01, (1 - p) * Math.hypot(w, h)), 0, Math.PI * 2, true); c.fill();
     }
   }

@@ -161,7 +161,7 @@ async function applyVariant(project, name, variant) {
 //                   farg, bakgrund, vy: { w, h, folj, hborder, vborder }, hastighet, kod, bredd, hojd }]
 //   rumsordning: ["Titel", "Bana1", ...]   (namn; ersätter spelets ordning)
 //   nya_rum:     banor som textfiler, se loadTextRooms; sidorum: rum som målet hoppar över
-//   nya_ljud:    [{ namn, fil: "ultimate/goombas/snd/x.wav", midi: { styrka: 4, slinga: 12.8 } }]   (midi: bara för .mid; styrka = gånger, slinga = sekunder)
+//   nya_ljud:    [{ namn, fil: "ultimate/goombas/snd/x.wav", midi: { styrka: 4, slinga: 12.8, fran: 0 } }]   (midi: bara för .mid; styrka = gånger, slinga = sekunder, fran = dit slingan hoppar tillbaka)
 //   nya_skript:  [{ namn, kod }]   (GML-skript, anropas som namn() från händelserna)
 //   rektangel_mask: ["Brick", ...]  (spritens krockmask blir en rektangel = dess bbox, inga rundade hörn)
 // Namn i GML ska vara utan å/ä/ö (motorn slår inte upp sådana namn).
