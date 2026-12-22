@@ -40,10 +40,10 @@ class Fusk {
     this.spriteId = (n) => project.sprites.findIndex((s) => s && s.name === n);
     this.innehall = this.lasBlock();
     this.rumsbyte = this.lasRumsbyten();
-    // ?fusk=1&bana=W1_4&boss=1 startar vid den sista kontrollpunkten före grinden.
+    // ?fusk=1&boss=1 startar vid den sista kontrollpunkten före grinden i 1-4 och 2-4.
     const q = new URLSearchParams(location.search);
-    if (name === 'goombas' && q.get('boss') === '1' && q.get('bana') === 'W1_4') {
-      const rum = project.rooms.find(r => r?.name === 'W1_4');
+    if (name === 'goombas' && q.get('boss') === '1' && ['W1_4', 'W2_4'].includes(q.get('bana'))) {
+      const rum = project.rooms.find(r => r?.name === q.get('bana'));
       const avTyp = n => rum?.instances.filter(i => project.objects[i.object]?.name === n) || [];
       const grind = avTyp('Bossgrind')[0], spelare = avTyp('Goomba_go')[0];
       const cp = avTyp('Kontroll').filter(i => i.x < grind?.x).sort((a,b) => b.x - a.x)[0];
