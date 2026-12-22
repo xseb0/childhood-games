@@ -13,7 +13,9 @@ export class Karta {
   constructor(u, url, pek) {
     Object.assign(this, { u, pek, plats: 0, klara: new Set(), redo: false });
     this.vantar = this.ladda(url).catch((e) => console.warn('[karta] kunde inte laddas', e));
-    try { for (const n of JSON.parse(localStorage.getItem(u.key('banor')) || '[]')) this.klara.add(n); } catch {}
+    const sparkod = u.game.ui.sparkod;
+    if (sparkod) this.klara = sparkod.klara;
+    else try { for (const n of JSON.parse(localStorage.getItem(u.key('banor')) || '[]')) this.klara.add(n); } catch {}
   }
   async ladda(url) {
     const r = await fetch(url);
@@ -43,6 +45,7 @@ export class Karta {
   klarad(rum) {
     const i = this.redo ? this.nr(rum) : -1;
     if (i < 0) return -1;
+    this.u.game.ui.sparkod?.lasLokalt();  // behåll även banor som laddats i en annan flik
     const ny = !this.klara.has(rum);
     this.klara.add(rum);
     if (!this.fusk()) try { localStorage.setItem(this.u.key('banor'), JSON.stringify([...this.klara])); } catch (e) { console.warn('[karta] kunde inte spara', e); }

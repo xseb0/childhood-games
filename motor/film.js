@@ -99,7 +99,8 @@ function ram(spr) {
 }
 
 export class Film {
-  constructor({ project, ctx, audio, resize, mobile, elapsed }) {
+  constructor({ project, ctx, audio, resize, mobile, elapsed, sparkod }) {
+    this.sparkod = sparkod;
     this.elapsed = elapsed;
     this.mobile = mobile;
     this.p = project; this.ctx = ctx; this.audio = audio; this.resize = resize;
@@ -186,6 +187,7 @@ export class Film {
   end() {
     if (this.klar) return;
     this.klar = true;
+    this.sparkod?.visa(null);
     for (const [el, ev] of this.lyss) el.removeEventListener(ev, this.onKey);
     if (this.musik >= 0) this.audio.stop && this.audio.stop(this.musik);
     this.resolve();
@@ -264,6 +266,7 @@ export class Film {
     }
     // verb med extra fält (text, ljud) först, så att fälten inte tolkas som egna steg
     if (s.titel !== undefined) {
+      this.sparkod?.visa(() => this.end());
       this.titel = { txt: s.titel, under: s.under || '', y: -80, vy: 0, t: 0, studs: 0 };
       this.knapp = null;
       if (s.ljud) { const id = this.sound(s.ljud); if (id >= 0) this.audio.play(id, false); }
@@ -623,7 +626,7 @@ const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
 // Startskärm före filmen: webbläsare spelar inget ljud förrän man tryckt på något.
 // Modifierare och kortkommandon räknas inte. Texterna tas från manuset (5:e argumentet, annars
 // projektets intro) med engelska standardvärden.
-export function waitForStart(ctx, w, h, text, manus, mobile) {
+export function waitForStart(ctx, w, h, text, manus, mobile, sparkod) {
   const m = manus || globalThis.__spel?.project?.intro || {};
   return new Promise((resolve) => {
     let on = true;
@@ -658,11 +661,13 @@ export function waitForStart(ctx, w, h, text, manus, mobile) {
       requestAnimationFrame(draw);
     };
     const go = (e) => {
-      if (e.type === 'keydown' && (e.repeat || !avsiktligTangent(e))) return;
-      if (e.type === 'pointerdown' && e.button > 0) return;
+      if (e?.type === 'keydown' && (e.repeat || !avsiktligTangent(e))) return;
+      if (e?.type === 'pointerdown' && e.button > 0) return;
       on = false; removeEventListener('keydown', go); ctx.canvas.removeEventListener('pointerdown', go);
-      resolve();
+      sparkod?.visa(null);
+      resolve(!!e);  // efter inläst kod går vi direkt till kartan
     };
+    sparkod?.visa(() => go());
     addEventListener('keydown', go); ctx.canvas.addEventListener('pointerdown', go);
     requestAnimationFrame(draw);
   });

@@ -10,7 +10,7 @@
 //   Topplista:   10 bästa per spel i localStorage (<saveKey>topplista), efter GAME OVER och vunnet spel.
 // För test i dold panel (ingen requestAnimationFrame): window.__spel.ultimate.tick(ms) och .draw().
 import { drawText, FONT_W } from './font.js';
-import { Karta } from './karta.js?v=mobil3';
+import { Karta } from './karta.js?v=spar1';
 
 // Alla texter som lagret visar, på ett ställe (översätts i ett svep; pixelfonten har Å, Ä och Ö).
 const TEXT = {
@@ -163,6 +163,14 @@ class Ultimate {
     if (!this.kartaSen || this.mode || this.slut) return;
     this.kartaSen = false;
     if (this.karta?.harFramsteg()) this.karta.visa();
+  }
+  laddaSparkod() {
+    if (this.mode === 'paus') {
+      clearTimeout(this.tyst);
+      this.audio.setPaused(false);
+      this.backaBanan();
+    }
+    this.karta.visa();
   }
   // Kartan startar en bana: allt från början (kontrollpunkt, minne, rörvarp), men poäng, mynt, liv och kraft följer med.
   startaBana(rum) {
@@ -586,7 +594,7 @@ class Ultimate {
     }, true);
     addEventListener('keyup', (e) => { if (this.mode) e.stopImmediatePropagation(); }, true);
     addEventListener('pointerdown', (e) => {
-      if (!this.mode || e.target === this.knapp || e.target.closest?.('#ljud, #topp')) return;
+      if (!this.mode || e.target === this.knapp || e.target.closest?.('#ljud, #topp, #sparruta')) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const pk = this.mode === 'karta' && e.target.closest?.('#pek button');  // styrknapparna på pekskärm
       if (pk) { this.tangent({ 37: 'ArrowLeft', 38: ' ', 39: 'ArrowRight', 40: 'ArrowDown', 32: ' ' }[pk.dataset.k]); return; }

@@ -90,7 +90,7 @@
   .mobil.karta #pek { padding-bottom:max(14px,var(--nere)); }
   .mobil.karta #pek .grupp:last-child > button { transform:none; }
   .mobil #laddar { position:fixed; bottom:12%; pointer-events:none; }
-  .mobil #skarm[style] ~ #laddar { display:none; }
+  #skarm[style] ~ #laddar { display:none; }
   .mobil #ruta, .mobil #fel { position:fixed; z-index:10; }
   .mobil #pek { z-index:3; padding-inline:var(--vanster) var(--hoger); box-sizing:border-box;
                 bottom:0; padding-bottom:max(13px,var(--nere)); }
@@ -120,13 +120,60 @@
     .mobil #pek .grupp:last-child { align-items:center; }
     .mobil.spelar #topp a { display:none; }
   }
+  #sparknapp, #sparruta button {
+    border:1px solid #ffffff85; color:white; background:#142a4b; font:600 14px system-ui;
+    padding:0 12px; cursor:pointer; touch-action:manipulation;
+  }
+  #sparknapp { height:30px; border-radius:20px; pointer-events:auto; background:#06132ccd; }
+  body:not(.mobil) #sparknapp { margin-block:-5px; }
+  #sparknapp svg { width:16px; height:16px; vertical-align:-3px; margin-right:6px; }
+  .mobil #sparknapp { height:44px; border-radius:24px; }
+  #sparruta {
+    box-sizing:border-box; width:min(372px,94vw); max-width:none; max-height:94dvh;
+    overscroll-behavior:contain; padding:20px; color:white; background:#101a30;
+    border:3px solid #fff; box-shadow:0 5px #030919; text-align:left; font:16px/1.4 system-ui;
+  }
+  html:has(#sparruta[open]), body:has(#sparruta[open]) { touch-action:pan-y; }
+  #laddakod::placeholder { font:normal 16px system-ui; letter-spacing:normal; }
+  #sparruta::backdrop { background:#020919bc; }
+  #sparruta h2 { font:bold 24px/1.2 monospace; letter-spacing:2px; margin:0; color:#ffda42; }
+  #sparruta p { margin:10px 0; color:#d5e0f3; font-size:14px; }
+  #sparruta button, #sparruta input { min-height:44px; box-sizing:border-box; border-radius:5px; }
+  #sparruta button:active, #sparknapp:active { background:#335180; }
+  #sparruta #stangspar { position:absolute; top:6px; right:6px; width:44px; background:none; border:none; font-size:24px; }
+  #sparruta .rad { display:flex; align-items:center; gap:10px; }
+  #dinkod, #laddakod { font:bold 26px monospace; letter-spacing:3px; flex:1; min-width:0;
+    user-select:text; -webkit-user-select:text; -webkit-touch-callout:default; }
+  #dinkod { color:#ffda42; font-size:clamp(22px,7vw,32px); }
+  #sparform { border-top:1px solid #607493; margin-top:16px; padding-top:14px; }
+  #sparform label { display:block; font-weight:700; margin-bottom:8px; }
+  #laddakod { width:100%; padding:0 10px; border:2px solid #92acd0; background:#fff; color:#101a30; }
+  #sparruta #ladda { background:#ffda42; color:#101a30; border-color:#ffda42; font-size:16px; }
+  #sparruta #sparbesked { color:#ffda42; margin-bottom:0; }
+  @media (max-height:410px) and (min-width:540px) {
+    #sparruta[open] { width:min(680px,94vw); display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:14px; }
+    #sparform { margin:0; padding:0 0 0 14px; border-top:0; border-left:1px solid #607493; }
+    #sparruta #stangspar { top:0; right:0; }
+    #dinkod, #laddakod { font-size:22px; }
+  }
+  @media (orientation:landscape) and (max-width:740px) {
+    .mobil #sparknapp svg { display:none; }
+    .mobil #sparknapp { padding:0 8px; }
+  }
+  @media (max-width:370px) {
+    #sparruta { padding:14px; }
+    #sparknapp svg { display:none; }
+    .mobil:not(.intro):not(.karta) #ljud.av:not(.oppen) button::after { display:none; }
+    .mobil:not(.intro):not(.karta) #ljud.av:not(.oppen) button { width:42px; padding:0; }
+    #laddakod { font-size:22px; }
+  }
 </style>
 </head>
 <body>
 <div id="topp"><a href="index.html">← All games</a><button type="button" id="zoom" aria-label="Visa hela spelvyn">
   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
     <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="plus" d="M10 7v6"/>
-  </svg></button><span id="rubrik"></span><span id="fps"></span></div>
+  </svg></button><button type="button" id="sparknapp" aria-haspopup="dialog" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ffda42" fill-rule="evenodd" d="M1 1H12L15 4V15H1ZM4 1V6H11V1ZM4 9V14H12V9Z"/><path fill="#fff" d="M8 2H10V5H8ZM5 10H11V11H5ZM5 12H11V13H5Z"/></svg>Sparkod</button><span id="rubrik"></span><span id="fps"></span></div>
 <canvas id="skarm" tabindex="0"></canvas>
 <div id="laddar">Loading …</div>
 <div id="fel"></div>
@@ -137,8 +184,22 @@
 <div id="ljud"><input type="range" min="0" max="100" step="5" aria-label="Volume"><button type="button" aria-label="Sound on or off" title="Sound on/off (M)">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
+<dialog id="sparruta" lang="sv" aria-labelledby="sparrubrik">
+  <section>
+    <h2 id="sparrubrik">DIN SPARKOD</h2>
+    <button id="stangspar" type="button" aria-label="Stäng" autofocus>×</button>
+    <p id="sparstatus"></p>
+    <div id="kodrad" hidden><div class="rad"><strong id="dinkod"></strong><button type="button" id="kopierakod">Kopiera</button></div></div>
+  </section>
+  <form id="sparform" autocomplete="off">
+    <label for="laddakod">Ladda från sparkod</label>
+    <div class="rad"><input id="laddakod" type="text" inputmode="numeric" enterkeyhint="go" placeholder="6 siffror" aria-describedby="sparinfo sparbesked"><button id="ladda" type="submit">Ladda</button></div>
+    <p id="sparbesked" role="status"></p>
+    <p id="sparinfo"></p>
+  </form>
+</dialog>
 <script type="module">
-import { startGame } from './motor/main.js?v=paus1';
+import { startGame } from './motor/main.js?v=spar1';
 
 const q = new URLSearchParams(location.search);
 
@@ -150,7 +211,7 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || e.sc
 let senasteTryck = 0;
 document.addEventListener('touchend', (e) => {
   const nu = Date.now();
-  if (nu - senasteTryck < 350 && !e.target.closest('#ruta, #ljud, #topp, #paus')) e.preventDefault();
+  if (nu - senasteTryck < 350 && !e.target.closest('#ruta, #ljud, #topp, #paus, #sparruta')) e.preventDefault();
   senasteTryck = nu;
 }, { passive: false });
 const namn = q.get('spel') || 'tomtenissar';
@@ -204,6 +265,7 @@ const ui = {
     for (const ev of ['pointerdown', 'pointerup', 'click', 'touchend']) l.addEventListener(ev, (e) => e.stopPropagation());
     addEventListener('keydown', (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'm' && e.key !== 'M')) return;
+      if (document.getElementById('sparruta').open) return;
       if (window.__spel?.ultimate?.mode === 'namn') return;   // M är en bokstav när man skriver sitt namn
       e.preventDefault(); e.stopImmediatePropagation(); vaxla(); oppna();
     }, true);

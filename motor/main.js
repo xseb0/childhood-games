@@ -4,7 +4,7 @@ import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
 import { Audio } from './audio.js?v=mobil1';
 import { Mobil } from './mobil.js?v=mobil3';
-import { Film, waitForStart } from './film.js?v=paus1';
+import { Film, waitForStart } from './film.js?v=spar1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -24,14 +24,18 @@ export async function startGame(name, canvas, ui, variant) {
   const audio = new Audio(project, `data/${name}/`, ui.mobile);
   await audio.load();
   ui.ljud?.(audio);
+  const sparkod = name === 'goombas' && project.variant?.karta && new URLSearchParams(location.search).get('fusk') !== '1'
+    ? new (await import('./sparkod.js?v=spar1')).Sparkod(project) : null;
   // Spel, film och karta har egna bildslingor. Ingen ska hinna ikapp
   // tiden i bakgrunden när webbläsaren åter börjar leverera bildrutor.
   let away = false, activeSince = 0;
-  const elapsed = (now, last) => away ? 0 : Math.max(0, now - Math.max(last, activeSince));
+  const elapsed = (now, last) => away || sparkod?.ruta.open ? 0 : Math.max(0, now - Math.max(last, activeSince));
   let scale = 1, mobile, ultimate, mode = null;
   const layout = (next) => {
     if (mode === 'paus' && !next) activeSince = performance.now();
     mode = next;
+    const kanLadda = (mode === 'karta' || mode === 'paus') && ultimate?.karta?.redo;
+    sparkod?.visa(kanLadda ? () => ultimate.laddaSparkod() : null, mode === 'paus');
     if (mobile) fit();
   };
   const view = { w: 640, h: 480 };
@@ -65,7 +69,7 @@ export async function startGame(name, canvas, ui, variant) {
     if (fusk) fusk.draw(ctx, v);  // ?fusk=1: blockinnehåll, rörmål, FUSK-markören (motor/fusk.js)
   };
   game = new Game(project, canvas, {
-    audio, layout, elapsed, mobile: ui.mobile,
+    audio, layout, elapsed, sparkod, mobile: ui.mobile,
     setCaption: ui.setCaption,
     showMessage: ui.showMessage,
     render: () => render(),
@@ -155,17 +159,17 @@ export async function startGame(name, canvas, ui, variant) {
   // Intro (Ultimate): startskärm (för ljudet), sedan filmen. ?intro=0 hoppar över (för test).
   if (project.intro && !startRum && new URLSearchParams(location.search).get('intro') !== '0') {
     game.modal = true;
-    const film = new Film({ project, ctx, audio, mobile, elapsed, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
+    const film = new Film({ project, ctx, audio, mobile, elapsed, sparkod, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
     window.__spel.film = film;
     const [w, h] = project.intro.vy || [640, 480];
     film.resize(w, h);
-    await waitForStart(ctx, w, h, project.intro.start_text, project.intro, mobile);
+    const spelaIntro = await waitForStart(ctx, w, h, project.intro.start_text, project.intro, mobile, sparkod);
     audio.unlock();
-    await film.play(project.intro);
+    if (spelaIntro) await film.play(project.intro);
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=paus1')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=spar1')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).

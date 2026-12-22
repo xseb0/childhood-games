@@ -4,7 +4,7 @@ Incomplete remnants of games I made in Game Maker 5 between 2004 and 2006, found
 
 **Play:** https://xseb0.github.io/childhood-games/
 
-**[Goomba’s Adventure Ultimate](https://xseb0.github.io/childhood-games/spel.html?spel=goombas&variant=ultimate)** adds eight levels across two worlds, a world map, power-ups and boss fights with General Toad and Yoshi. The game is in Swedish. Progress is saved in your browser.
+**[Goomba’s Adventure Ultimate](https://xseb0.github.io/childhood-games/spel.html?spel=goombas&variant=ultimate)** adds eight levels across two worlds, a world map, power-ups and boss fights with General Toad and Yoshi. The game is in Swedish. Completed levels are saved in your browser. Select **Sparkod** on the start screen, map or pause menu to copy your six-digit save code. On another device, enter it under **Ladda från sparkod** and select **Ladda**. This adds cleared levels to your existing progress.
 
 - **Goombas adventure** (January 2004): a platformer. Also as a "complete" version with the fire flower and the underground that were in the file but never placed.
 - **Evil Tomtenissar** (September 2006): a snowman against evil Christmas elves. Also as a "complete" version with lives, GAME OVER, snow clouds and an unused title snowman.
