@@ -59,7 +59,8 @@
     --nere:env(safe-area-inset-bottom,0px);
     background:#101a30;
   }
-  .mobil #skarm { position:fixed; display:block; }
+  .mobil #skarm { position:fixed; display:block; z-index:1; }
+  .mobil #omgivning { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
   .mobil #topp {
     position:fixed; inset:0 0 auto; padding:var(--uppe) var(--hoger) 8px var(--vanster);
     z-index:4; pointer-events:none; gap:8px;
@@ -137,7 +138,7 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
 <script type="module">
-import { startGame } from './motor/main.js?v=mobil1';
+import { startGame } from './motor/main.js?v=mobil2';
 
 const q = new URLSearchParams(location.search);
 

@@ -13,6 +13,11 @@ export class Mobil {
     this.coin = p.sprites.findIndex(s => s?.name === 'Coin');
     this.dragon = p.sprites.findIndex(s => s?.name === 'spr_drakmynt');
     this.bosses = p.objects.filter(o => ['General_toad', 'Yoshi_boss'].includes(o?.name)).map(o => o.id);
+    this.backdrop = document.createElement('canvas');
+    this.backdrop.id = 'omgivning';
+    this.backdrop.hidden = true;
+    this.backdrop.setAttribute('aria-hidden', 'true');
+    game.canvas.after(this.backdrop);
     this.zoom = document.getElementById('zoom');
     this.zoom.onclick = () => {
       this.overview = !this.overview;
@@ -23,7 +28,7 @@ export class Mobil {
   }
 
   fit(canvas, view, mode) {
-    const body = document.body, portrait = innerHeight > innerWidth;
+    const body = document.body, portrait = innerHeight >= innerWidth;
     const play = !!this.game.roomData && !mode;
     const paused = mode === 'paus';
     body.classList.toggle('spelar', play);
@@ -43,9 +48,10 @@ export class Mobil {
       h = Math.round(w / ratio);
     } else if (this.close) {
       // På smala skärmar behövs framförhållning även när Goomba springer.
-      const target = portrait ? 244 : clamp(ratio * 222, 460, 640);
-      w = Math.round(Math.min(view.w, view.h * ratio, target));
-      h = Math.round(w / ratio);
+      const target = portrait ? clamp(width / 1.3, 304, 400) : clamp(ratio * 252, 510, 680);
+      w = Math.round(Math.min(view.w, target));
+      h = Math.min(view.h, Math.round(w / ratio));
+      if (h === view.h) ch = Math.min(height, h * width / w);
     } else {
       const scale = Math.min(width / w, height / h);
       cw = w * scale; ch = h * scale;
@@ -54,14 +60,87 @@ export class Mobil {
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').imageSmoothingEnabled = false;
     }
+    const y = top + (height - ch) / 2;
+    const back = this.backdrop;
+    back.hidden = !(play && portrait);
+    if (!back.hidden) {
+      back.width = w;
+      back.height = Math.round(innerHeight * w / width);
+      this.top = Math.round(y * w / width);
+      const c = back.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      const {roomData, project} = this.game;
+      const ground = roomData.instances.find(i => i.y === roomData.height - 20 &&
+        ['Mark', 'Mark_underground'].includes(project.objects[i.object]?.name));
+      this.floor = ground?.y ?? roomData.height;
+      this.soil = null;
+      if (ground) {
+        const img = project.sprites[project.objects[ground.object].sprite].images[0];
+        // Rad 8–23 är jord utan gräs och utan den genomskinliga bottenraden.
+        const tile = document.createElement('canvas');
+        tile.width = img.width; tile.height = 16;
+        tile.getContext('2d').drawImage(img, 0, -8);
+        this.soil = c.createPattern(tile, 'repeat');
+      }
+      const bottomY = this.top + h;
+      this.shade = c.createLinearGradient(0, bottomY, 0, back.height);
+      this.shade.addColorStop(0, 'rgba(24,12,8,0)');
+      this.shade.addColorStop(1, 'rgba(24,12,8,.35)');
+    }
     Object.assign(canvas.style, {
       width: cw + 'px', height: ch + 'px', left: (width - cw) / 2 + 'px',
-      top: (top + (height - ch) / 2) + 'px',
+      top: y + 'px',
     });
   }
 
+  // Bakom pekknapparna fortsätter bara landskapet. Håll spelare, fiender,
+  // föremål och poängrad på spelduken, även när kameran följer ett högt hopp.
+  scenery(view) {
+    const canvas = this.backdrop;
+    if (canvas.hidden) return;
+    const g = this.game;
+    const layer = g.backgrounds.find(b => b.visible && !b.foreground);
+    const bg = g.project.backgrounds[layer?.bg];
+    const sky = bg?.img;
+    if (!sky) return;
+
+    const c = canvas.getContext('2d');
+    const origin = this.top - view.y;
+    const x0 = Math.round(layer.x) - view.x;
+    const y0 = Math.round(layer.y) + origin;
+    const floor = this.floor + origin;
+    // Fortsätt med den övre delen av himlen ovanför banans överkant.
+    // I grottan möts klippformationerna genom att spegla taket.
+    const cave = bg.name === 'Underground';
+    for (let x = x0 % sky.width - (x0 > 0 ? sky.width : 0); x < canvas.width; x += sky.width) {
+      c.drawImage(sky, x, y0);
+      if (y0 <= 0) continue;
+      if (cave) {
+        c.save(); c.translate(x, y0); c.scale(1, -1);
+        c.drawImage(sky, 0, 0); c.restore();
+      } else {
+        c.drawImage(sky, 0, 0, sky.width, 1, x, 0, sky.width, y0);
+      }
+    }
+
+    // Förankra mönstret i banan så att det följer kameran även under hopp.
+    if (this.soil && floor < canvas.height) {
+      c.save();
+      c.translate(-view.x, floor + 8);
+      c.fillStyle = this.soil;
+      c.fillRect(view.x, -8, canvas.width, canvas.height - floor);
+      c.restore();
+    }
+    const bottom = this.top + view.h;
+    c.fillStyle = this.shade;
+    c.fillRect(0, bottom, canvas.width, canvas.height - bottom);
+  }
+
   camera(canvas, view, instances) {
-    if (!this.close) return view;
+    if (!this.close) {
+      this.scenery(view);
+      return view;
+    }
     const g = this.game, room = g.roomData, w = canvas.width, h = canvas.height;
     const follow = g.project.view_follow || [g.view?.follow];
     const player = instances.find(i => follow.includes(i.object_index));
@@ -80,6 +159,7 @@ export class Mobil {
     }
     this.last = { x: Math.round(clamp(x, 0, room.width - w)),
                   y: Math.round(clamp(y, 0, room.height - h)), w, h };
+    this.scenery(this.last);
     return this.last;
   }
 

@@ -3,7 +3,7 @@ import { loadGame } from './loader.js';
 import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
 import { Audio } from './audio.js?v=mobil1';
-import { Mobil } from './mobil.js';
+import { Mobil } from './mobil.js?v=mobil2';
 import { Film, waitForStart } from './film.js?v=mobil1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
