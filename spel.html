@@ -235,28 +235,61 @@ function pekknappar(game) {
   const behovs = new Set([37, 38, 39]);
   if (namn === 'goombas' && (variant === 'komplett' || variant === 'ultimate')) { behovs.add(40); behovs.add(32); }
   const pek = document.getElementById('pek');
+  const vanster = pek.querySelector('[data-k="37"]');
+  const hoger = pek.querySelector('[data-k="39"]');
+  const fingrar = new Map(); // pointerId → aktuell knapp, eller null utanför pilparet
+  function bytKnapp(id, knapp) {
+    const forra = fingrar.get(id);
+    if (forra === knapp) return;
+    fingrar.set(id, knapp);
+    if (forra && ![...fingrar.values()].includes(forra)) {
+      const k = Number(forra.dataset.k);
+      if (game.keys.delete(k)) game.released.add(k);
+      forra.classList.remove('nere');
+    }
+    if (!knapp) return;
+    const k = Number(knapp.dataset.k);
+    if (!game.keys.has(k)) game.pressed.add(k);
+    game.keys.add(k);
+    game.lastKey = k;
+    knapp.classList.add('nere');
+  }
+  function slapp(id) {
+    if (!fingrar.has(id)) return;
+    bytKnapp(id, null);
+    fingrar.delete(id);
+  }
+  function slappAlla() {
+    for (const id of fingrar.keys()) slapp(id);
+  }
+  addEventListener('blur', slappAlla);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) slappAlla(); });
+
   for (const b of pek.querySelectorAll('button')) {
-    const k = Number(b.dataset.k);
-    if (!behovs.has(k)) { b.remove(); continue; }
-    const ned = (e) => {
+    if (!behovs.has(Number(b.dataset.k))) { b.remove(); continue; }
+    b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      try { b.setPointerCapture(e.pointerId); } catch {}
       game.audio.unlock();
       if (game.modal) return;
-      if (!game.keys.has(k)) game.pressed.add(k);
-      game.keys.add(k);
-      game.lastKey = k;
-      b.classList.add('nere');
-    };
-    const upp = (e) => {
-      e.preventDefault();
-      if (game.keys.delete(k)) game.released.add(k);
-      b.classList.remove('nere');
-    };
-    b.addEventListener('pointerdown', ned);
-    b.addEventListener('pointerup', upp);
-    b.addEventListener('pointercancel', upp);
-    b.addEventListener('lostpointercapture', upp);
+      try { b.setPointerCapture(e.pointerId); } catch {}
+      bytKnapp(e.pointerId, b);
+    });
+    if (mobile && (b === vanster || b === hoger)) {
+      b.addEventListener('pointermove', (e) => {
+        if (!fingrar.has(e.pointerId)) return;
+        if (game.modal) return slapp(e.pointerId);
+        // Första pilen behåller pekfångsten även när tummen glider över
+        // mellanrummet. Dela hela pilparet på mitten så bytet sker utan stopp.
+        const r = vanster.parentElement.getBoundingClientRect();
+        const { clientX: x, clientY: y } = e;
+        const inom = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        const pil = x < r.left + r.width / 2 ? vanster : hoger;
+        bytKnapp(e.pointerId, inom ? pil : null);
+      });
+    }
+    for (const typ of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      b.addEventListener(typ, e => slapp(e.pointerId));
+    }
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // pekskärm: grov pekare eller ingen hovring (telefoner, surfplattor); ?pek=1 tvingar fram knapparna
