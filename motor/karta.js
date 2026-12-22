@@ -7,7 +7,7 @@ import { drawText } from './font.js';
 
 const FART = 90;            // bildpunkter per sekund (kartans egna)
 const STIG_S = 1.1;         // så lång tid tar det att rita en ny stig
-const T = { liv: 'LIV', bana: 'VÄRLD', start: 'HOPPA = STARTA BANAN', startPek: 'TRYCK PÅ BANAN FÖR ATT STARTA' };
+const T = { liv: 'LIV', bana: 'VÄRLD', start: 'HOPPA = STARTA BANAN', startPek: 'TRYCK PÅ BANAN FÖR ATT STARTA', kort: 'TRYCK PÅ BANAN' };
 
 export class Karta {
   constructor(u, url, pek) {
@@ -61,7 +61,7 @@ export class Karta {
     a.stopAll(); if (s) a.play(s.id, true);
     this.u.open('karta', {});
   }
-  malKam() { const vb = 350; return Math.max(0, Math.min(this.mark.width - vb, this.x - vb / 2)); }
+  malKam() { const vb = this.vb || 350; return Math.max(0, Math.min(this.mark.width - vb, this.x - vb / 2)); }
 
   ga(mot) {  // ett steg till grannbanan mot = +1 / -1
     const i = mot > 0 ? this.plats : this.plats - 1;
@@ -92,7 +92,7 @@ export class Karta {
   }
   tryck(x, y) {
     if (this.startar || this.nyStig >= 0) return;
-    const s = this.sk || 2, kx = x / s + this.kamX, ky = y / s;
+    const s = this.sk || 2, kx = x / s + Math.round(this.kamX), ky = y / s - this.oy;
     let i = -1, nara = 22;
     this.k.banor.forEach((b, j) => { const d = Math.hypot(b.x - kx, b.y - 8 - ky); if (this.oppen(j) && d < nara) { nara = d; i = j; } });
     if (i < 0) return;
@@ -133,11 +133,22 @@ export class Karta {
   sprite(n) { const s = this.u.project.sprites.find((q) => q && q.name === n); return s && s.images && s.images.length ? s.images : null; }
   rita(c, w, h) {
     if (!this.duk) this.duk = document.createElement('canvas');
-    const d = this.duk, vb = 350, vh = Math.round(vb * h / w);
+    const mobile = this.u.game.ui.mobile, insets = this.u.game.ui.insets;
+    const d = this.duk, vb = mobile ? w / 2 : 350, vh = Math.round(vb * h / w);
+    if (vb !== this.vb) { this.vb = vb; this.kamX = this.malKam(); }
+    const tall = mobile && h >= w;
+    const shift = tall ? (insets.top - insets.bottom) / 4 : 0;
+    this.oy = mobile ? Math.round((vh - this.mark.height) / 2 + shift) : 0;
     if (d.width !== vb || d.height !== vh) { d.width = vb; d.height = vh; }
     const q = d.getContext('2d'), kx = Math.round(this.kamX); this.sk = w / vb;
     q.setTransform(1, 0, 0, 1, 0, 0); q.fillStyle = '#4088f8'; q.fillRect(0, 0, vb, vh);
-    q.setTransform(1, 0, 0, 1, -kx, 0); q.drawImage(this.mark, 0, 0);
+    q.setTransform(1, 0, 0, 1, -kx, this.oy);
+    // Översta 28 raderna har bara vågor. Låt havet fortsätta utanför öarna.
+    for (let y = -28; y + 28 > -this.oy; y -= 28)
+      q.drawImage(this.mark, 0, 0, this.mark.width, 28, 0, y, this.mark.width, 28);
+    for (let y = this.mark.height; y < vh - this.oy; y += 28)
+      q.drawImage(this.mark, 0, 0, this.mark.width, 28, 0, y, this.mark.width, 28);
+    q.drawImage(this.mark, 0, 0);
     const t = this.u.t, ny = this.nyStig;
     this.linjer.forEach((l, i) => {
       if (!this.stigOppen(i)) return;
@@ -164,12 +175,21 @@ export class Karta {
     c.imageSmoothingEnabled = false; c.drawImage(d, 0, 0, w, h);
     // skyltarna
     const s = this.u.s, u = this.u, b = this.k.banor[this.plats];
-    u.kantText(c, `${T.bana} ${b.namn}`, 12 * s, 10 * s, s, 0, '#ffe640');
-    if (b.titel) u.kantText(c, b.titel, 12 * s, 22 * s, s, 0);
-    u.kantText(c, `${T.liv} ${u.game.lives}`, w - 12 * s, 10 * s, s, 2);
-    if (!this.gang && ny < 0 && !this.startar && Math.floor(t * 1.5) % 3 < 2) u.kantText(c, this.pek ? T.startPek : T.start, w / 2, h - 16 * s, s, 1);
+    if (mobile) {
+      const y = tall ? insets.top + 10 : 24;
+      u.kantText(c, `${T.bana} ${b.namn}`, w / 2 - 22, y, s, 2, '#ffe640');
+      u.kantText(c, `${T.liv} ${u.game.lives}`, w / 2 + 22, y, s, 0);
+      if (b.titel) u.kantText(c, b.titel, w / 2, y + 24, s, 1);
+    } else {
+      u.kantText(c, `${T.bana} ${b.namn}`, 12 * s, 10 * s, s, 0, '#ffe640');
+      if (b.titel) u.kantText(c, b.titel, 12 * s, 22 * s, s, 0);
+      u.kantText(c, `${T.liv} ${u.game.lives}`, w - 12 * s, 10 * s, s, 2);
+    }
+    const hint = tall ? h - insets.bottom - 26 : h - 16 * s;
+    const prompt = mobile && !tall && w < 820 ? T.kort : this.pek ? T.startPek : T.start;
+    if (!this.gang && ny < 0 && !this.startar && Math.floor(t * 1.5) % 3 < 2) u.kantText(c, prompt, w / 2, hint, s, 1);
     if (this.startar > 0.3) {  // cirkeln stängs om Goomba
-      const p = Math.min(1, (this.startar - 0.3) / 0.36), cx = (this.x - kx) * this.sk, cy = (this.y - 8) * this.sk;
+      const p = Math.min(1, (this.startar - 0.3) / 0.36), cx = (this.x - kx) * this.sk, cy = (this.y - 8 + this.oy) * this.sk;
       c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, w, h); c.arc(cx, cy, Math.max(0.01, (1 - p) * Math.hypot(w, h)), 0, Math.PI * 2, true); c.fill();
     }
   }

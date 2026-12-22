@@ -10,7 +10,7 @@
 //   Topplista:   10 bästa per spel i localStorage (<saveKey>topplista), efter GAME OVER och vunnet spel.
 // För test i dold panel (ingen requestAnimationFrame): window.__spel.ultimate.tick(ms) och .draw().
 import { drawText, FONT_W } from './font.js';
-import { Karta } from './karta.js';
+import { Karta } from './karta.js?v=mobil3';
 
 // Alla texter som lagret visar, på ett ställe (översätts i ett svep; pixelfonten har Å, Ä och Ö).
 const TEXT = {
@@ -253,7 +253,7 @@ class Ultimate {
     if (!this.mode) return;
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-    if (this.mode === 'karta') { this.s = w >= 560 ? 2 : 1; this.karta.rita(c, w, h); c.restore(); return; }
+    if (this.mode === 'karta') { this.s = this.game.ui.mobile || w >= 560 ? 2 : 1; this.karta.rita(c, w, h); c.restore(); return; }
     // svart först: canvasen är tom (genomskinlig) om spelet bytt storlek på den sedan senaste bilden
     c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
     // bonusräkningen ritar banan live (står still medan game.modal), så HUD:ens poäng räknas upp med raderna
@@ -265,7 +265,7 @@ class Ultimate {
     }
     // bonusräkningen visar banan som den är (som i SMW); paus och topplista mörkar bakgrunden
     if (this.mode !== 'bonus') { c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 0, w, h); }
-    this.s = w >= 560 || (this.mode === 'paus' && w >= 320 && h >= 210 && this.game.ui.mobile) ? 2 : 1;
+    this.s = w >= 560 || this.game.ui.mobile ? 2 : 1;
     this[`rita_${this.mode}`](c, w, h);
     c.restore();
   }

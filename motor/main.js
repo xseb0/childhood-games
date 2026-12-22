@@ -3,8 +3,8 @@ import { loadGame } from './loader.js';
 import { drawRoom } from './render.js';
 import { Game } from './game.js?v=mobil1';
 import { Audio } from './audio.js?v=mobil1';
-import { Mobil } from './mobil.js?v=mobil2';
-import { Film, waitForStart } from './film.js?v=mobil1';
+import { Mobil } from './mobil.js?v=mobil3';
+import { Film, waitForStart } from './film.js?v=mobil3';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
 const VK = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Enter: 13,
@@ -122,17 +122,17 @@ export async function startGame(name, canvas, ui, variant) {
   // Intro (Ultimate): startskärm (för ljudet), sedan filmen. ?intro=0 hoppar över (för test).
   if (project.intro && !startRum && new URLSearchParams(location.search).get('intro') !== '0') {
     game.modal = true;
-    const film = new Film({ project, ctx, audio, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
+    const film = new Film({ project, ctx, audio, mobile, resize: (w, h) => { view.w = w; view.h = h; canvas.width = w; canvas.height = h; ctx.imageSmoothingEnabled = false; fit(); } });
     window.__spel.film = film;
     const [w, h] = project.intro.vy || [640, 480];
     film.resize(w, h);
-    await waitForStart(ctx, w, h, project.intro.start_text, project.intro);
+    await waitForStart(ctx, w, h, project.intro.start_text, project.intro, mobile);
     audio.unlock();
     await film.play(project.intro);
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) (await import('./ultimate.js?v=mobil1')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) (await import('./ultimate.js?v=mobil3')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).

@@ -85,10 +85,10 @@
   .mobil #ljud.av { background:#192544 !important; }
   .mobil:not(.spelar) #ljud.av:not(.oppen) button { display:flex; gap:5px; width:auto; padding:0 12px; }
   .mobil:not(.spelar) #ljud.av:not(.oppen) button::after { content:'Slå på ljud'; font-weight:600; }
-  .mobil.intro #ljud { right:var(--hoger); }
-  @media (orientation:landscape) {
-    .mobil.intro #ljud { top:auto; bottom:max(10px,var(--nere)); }
-  }
+  .mobil.intro #ljud, .mobil.karta #ljud { right:var(--hoger); }
+  .mobil.karta #paus, .mobil.karta #pek .kol { display:none; }
+  .mobil.karta #pek { padding-bottom:max(14px,var(--nere)); }
+  .mobil.karta #pek .grupp:last-child > button { transform:none; }
   .mobil #laddar { position:fixed; bottom:12%; pointer-events:none; }
   .mobil #skarm[style] ~ #laddar { display:none; }
   .mobil #ruta, .mobil #fel { position:fixed; z-index:10; }
@@ -138,7 +138,7 @@
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="vag" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="kryss" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 <div id="ruta"><div><h3 id="rutaRubrik"></h3><p id="rutaText"></p><button id="rutaOk">OK</button></div></div>
 <script type="module">
-import { startGame } from './motor/main.js?v=mobil2';
+import { startGame } from './motor/main.js?v=mobil3';
 
 const q = new URLSearchParams(location.search);
 

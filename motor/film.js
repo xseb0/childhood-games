@@ -99,7 +99,8 @@ function ram(spr) {
 }
 
 export class Film {
-  constructor({ project, ctx, audio, resize }) {
+  constructor({ project, ctx, audio, resize, mobile }) {
+    this.mobile = mobile;
     this.p = project; this.ctx = ctx; this.audio = audio; this.resize = resize;
   }
 
@@ -191,7 +192,8 @@ export class Film {
     const r = this.p.rooms.find((x) => x && x.name === s.rum);
     if (!r) throw new Error(`Filmen: rummet ${s.rum} finns inte`);
     const dolj = new Set((s.dolj || []).map((n) => this.p.objects.find((o) => o && o.name === n)?.id));
-    this.room = r;
+    this.room = r.tiles ? r : { ...r, tiles: [] };
+    this.terrain = this.mobile?.ground(this.ctx, r);
     this.bg = r.instances.filter((ri) => !dolj.has(ri.object)).map((ri) => {
       const o = this.p.objects[ri.object];
       const b = { obj: o.name, y0: ri.y, sprite_index: o.sprite, image_index: 0, x: ri.x, y: ri.y, depth: o.depth, visible: o.visible && o.sprite >= 0, image_alpha: 1 };
@@ -391,8 +393,8 @@ export class Film {
     if (this.i >= this.m.steg.length && !this.tasks.some((t) => t.block) && !this.titel) this.end();
   }
 
-  wrap(s) {
-    const max = Math.floor((this.w - 48) / (FONT_W * 2));
+  wrap(s, width = this.w) {
+    const max = Math.floor((width - 48) / (FONT_W * 2));
     const out = []; let line = '';
     for (const word of String(s).split(' ')) {
       if ((line + ' ' + word).trim().length > max) { out.push(line.trim()); line = word; } else line += ' ' + word;
@@ -413,15 +415,31 @@ export class Film {
   draw() {
     const c = this.ctx;
     c.save();
-    c.fillStyle = '#000'; c.fillRect(0, 0, this.w, this.h);
+    const {width: w, height: h} = c.canvas;
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
     const z = this.cam.z;
     // världen flyttas upp så att marken syns ovanför nedre bandet
     const flytt = Math.round((this.m.band_flytt ?? this.band) * this.bandK);
     const view = { x: Math.round(this.cam.x * z) / z + this.cam.sx, y: Math.round(this.cam.y * z) / z + this.cam.sy, w: this.w / z, h: this.h / z };
     c.save();
-    if (flytt) c.translate(0, -flytt);
-    if (z !== 1) { c.scale(z, z); c.imageSmoothingEnabled = false; }
-    if (this.room) drawRoom(c, this.p, { ...this.room, tiles: this.room.tiles || [] }, this.bg, view, null);
+    if (this.mobile && this.room) {
+      // Behåll manusets utsnitt i sidled och fotlinjen ovanför undertexten.
+      // På breda skärmar får mer av rummet synas på sidorna.
+      const scale = Math.min(w / view.w, h / view.h);
+      const width = w / scale, height = h / scale;
+      view.x = Math.round(Math.max(0, Math.min(this.room.width - width, view.x + (view.w - width) / 2)));
+      view.y = Math.round(view.y + view.h - height * (h > w ? 0.69 : 0.85));
+      view.w = width; view.h = height;
+      c.scale(scale, scale);
+      this.mobile.extend(c, this.room.backgrounds, this.terrain, view);
+      c.save(); c.beginPath(); c.rect(-view.x, -view.y, this.room.width, this.room.height); c.clip();
+      drawRoom(c, this.p, this.room, this.bg, view, null);
+      c.restore();
+    } else {
+      if (flytt) c.translate(0, -flytt);
+      if (z !== 1) { c.scale(z, z); c.imageSmoothingEnabled = false; }
+      if (this.room) drawRoom(c, this.p, this.room, this.bg, view, null);
+    }
     c.save(); c.translate(-view.x, -view.y);
     const figs = [...this.fig.values()].sort((a, b) => b.djup - a.djup);
     for (const f of figs) this.drawFig(c, f);
@@ -434,10 +452,32 @@ export class Film {
     for (const f of figs) if (f.bubbla) this.drawBubble(c, f);
     c.restore();
     c.restore();
-    if (this.fade > 0) { c.globalAlpha = this.fade; c.fillStyle = '#000'; c.fillRect(0, 0, this.w, this.h); c.globalAlpha = 1; }
-    if (this.band) this.drawBands(c); else if (this.text) this.drawTextBox(c);
+    if (this.fade > 0) { c.globalAlpha = this.fade; c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+    if (this.mobile) this.drawMobile(c, w, h);
+    else if (this.band) this.drawBands(c); else if (this.text) this.drawTextBox(c);
     if (this.titel) this.drawTitle(c);
     c.restore();
+  }
+
+  drawMobile(c, w, h) {
+    if (this.titel || this.hoppat) return;
+    const label = txt(this.m, 'hoppa_knapp'), width = label.length * FONT_W * 2 + 28;
+    const x = Math.round((w - width) / 2), y = h >= w ? this.mobile.tools + 4 : 12;
+    this.knapp = { x, y, w: width, h: 40 };
+    c.fillStyle = 'rgba(6,19,44,.78)'; c.fillRect(x, y, width, 40);
+    c.fillStyle = '#fff'; drawText(c, label, w / 2, y + 13, 2, 1);
+    if (!this.text) return;
+    const lines = this.wrap(this.text.full.replaceAll('\n', ' '), w).split('\n');
+    const tw = Math.max(...lines.map(l => l.length)) * FONT_W * 2 + 24;
+    const th = lines.length * 20 + 14;
+    const top = Math.round(h * (h >= w ? 0.79 : 0.90) - th / 2);
+    c.fillStyle = 'rgba(6,19,44,.88)'; c.fillRect((w - tw) / 2, top, tw, th);
+    c.fillStyle = '#fff';
+    let n = Math.floor(this.text.n);
+    lines.forEach((line, i) => {
+      drawText(c, line.slice(0, Math.max(0, n)).toUpperCase(), (w - line.length * FONT_W * 2) / 2, top + 10 + i * 20, 2);
+      n -= line.length + 1;
+    });
   }
 
   drawFig(c, f) {
@@ -553,16 +593,26 @@ export class Film {
   }
 
   drawTitle(c) {
-    const T = this.titel, w = this.w;
-    const skugga = (txt, y, s, färg) => {
-      c.fillStyle = '#000'; drawText(c, txt, w / 2 + s, y + s, s, 1);
-      c.fillStyle = färg; drawText(c, txt, w / 2, y, s, 1);
-    };
-    const s1 = Math.min(5, Math.floor((w - 40) / (T.txt.length * FONT_W)));
-    skugga(T.txt, Math.round(T.y), s1, '#fff');
-    if (T.under) skugga(T.under, Math.round(T.y) + 9 * s1 + 6, 3, '#ffd800');
-    if (T.studs >= 3 && Math.floor(T.t * 2) % 2 === 0) skugga(startText(this.m), Math.round(this.h * 0.72), 2, '#fff');
+    const T = this.titel, {width: w, height: h} = c.canvas;
+    const ty = Math.round(T.y * h / this.h);
+    const skugga = (txt, y, s, färg) => titleLine(c, txt, y, s, färg, this.mobile);
+    const s1 = Math.min(5, Math.floor((w - (this.mobile ? 24 : 40)) / (T.txt.length * FONT_W)));
+    skugga(T.txt, ty, s1, '#fff');
+    if (T.under) skugga(T.under, ty + 9 * s1 + 6, 3, '#ffd800');
+    if (T.studs >= 3 && (this.mobile || Math.floor(T.t * 2) % 2 === 0)) skugga(startText(this.m), Math.round(h * (this.mobile ? 0.56 : 0.72)), this.mobile ? 3 : 2, '#fff');
   }
+}
+
+// Mörk kontur håller texten läsbar även över molnen i mobilvyn.
+function titleLine(c, label, y, size, color, outline) {
+  const x = c.canvas.width / 2;
+  c.fillStyle = '#000';
+  if (outline) {
+    for (const [dx, dy] of [[-2,0],[2,0],[0,-2],[0,2]])
+      drawText(c, label, x + dx, y + dy, size, 1);
+  }
+  drawText(c, label, x + size, y + size, size, 1);
+  c.fillStyle = color; drawText(c, label, x, y, size, 1);
 }
 
 const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
@@ -570,20 +620,34 @@ const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
 // Startskärm före filmen: webbläsare spelar inget ljud förrän man tryckt på något.
 // Modifierare och kortkommandon räknas inte. Texterna tas från manuset (5:e argumentet, annars
 // projektets intro) med engelska standardvärden.
-export function waitForStart(ctx, w, h, text, manus) {
+export function waitForStart(ctx, w, h, text, manus, mobile) {
   const m = manus || globalThis.__spel?.project?.intro || {};
   return new Promise((resolve) => {
     let on = true;
-    const mobile = document.body.classList.contains('mobil');
+    const first = m.steg?.find(s => s.rum);
+    const room = mobile?.game.project.rooms.find(r => r?.name === first?.rum);
+    let drawn = false;
+    const terrain = room && mobile.ground(ctx, room);
     const draw = (t) => {
       if (!on) return;
-      ctx.fillStyle = mobile ? '#101a30' : '#000'; ctx.fillRect(0, 0, w, h);
-      if (mobile) {
-        const prompt = startText(m);
-        const size = (label, max) => Math.min(max, Math.floor((w - 40) / (Math.max(1, label.length) * FONT_W)));
-        ctx.fillStyle = '#fff'; drawText(ctx, text || '', w / 2, h / 2 - 58, size(text || '', 4), 1);
-        ctx.fillStyle = '#ffd34d'; drawText(ctx, prompt, w / 2, h / 2 + 10, size(prompt, 5), 1);
+      if (room) {
+        if (drawn && w === ctx.canvas.width && h === ctx.canvas.height) return requestAnimationFrame(draw);
+        w = ctx.canvas.width; h = ctx.canvas.height; drawn = true;
+        const view = { x: 0, y: terrain.floor - Math.round(h * 0.78), w, h };
+        mobile.extend(ctx, room.backgrounds, terrain, view);
+        const {tile} = terrain;
+        if (tile) for (let x = 0; x < w; x += tile.width) ctx.drawImage(tile, x, terrain.floor - view.y);
+        const [title, sub] = (text || '').split(' - ');
+        const line = (label, y, size, color) => {
+          const s = Math.min(size, Math.floor((w - 24) / (label.length * FONT_W)));
+          titleLine(ctx, label, y, s, color, true);
+        };
+        const y = Math.round(h * 0.26);
+        line(title, y, 5, '#fff');
+        if (sub) line(sub, y + 50, 4, '#ffd800');
+        line(startText(m), Math.round(h * 0.57), 3, '#fff');
       } else {
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#fff';
         if (Math.floor(t / 500) % 2 === 0) drawText(ctx, startText(m), w / 2, h / 2 - 7, 3, 1);
         ctx.fillStyle = '#888'; drawText(ctx, text || '', w / 2, h / 2 + 30, 2, 1);

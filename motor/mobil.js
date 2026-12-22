@@ -30,21 +30,29 @@ export class Mobil {
   fit(canvas, view, mode) {
     const body = document.body, portrait = innerHeight >= innerWidth;
     const play = !!this.game.roomData && !mode;
-    const paused = mode === 'paus';
+    const map = mode === 'karta';
+    body.classList.toggle('karta', map);
     body.classList.toggle('spelar', play);
-    body.classList.toggle('kontroller', play || mode === 'karta');
+    body.classList.toggle('kontroller', play || map);
     // Mät efter CSS så att hemsvep, sensorö och verktygsfält får plats.
-    const top = portrait ? document.getElementById('topp').offsetHeight : 0;
-    const bottom = portrait ? document.getElementById('pek').offsetHeight : 0;
+    const tools = document.getElementById('topp').offsetHeight;
+    const top = play && portrait ? tools : 0;
+    const controls = document.getElementById('pek').offsetHeight;
+    const bottom = play && portrait ? controls : 0;
     const width = innerWidth, height = Math.max(1, innerHeight - top - bottom);
     const ratio = width / height;
     this.close = play && !this.overview;
     this.last = null;
     let w = view.w, h = view.h;
     let cw = width, ch = height;
-    if (paused) {
+    if (map) {
+      // Två dukpixlar per kartpixel. Bredden avgör hur mycket av öarna som syns.
+      w = 2 * Math.round(clamp(ratio * 222, 222, 660));
+      h = 2 * Math.round(w / (2 * ratio));
+    } else if (!play && mode !== 'bonus') {
       // Menyn får egna mått så knappraderna blir läsbara även i stående.
-      w = Math.round(Math.max(320, ratio * 222));
+      w = mode === 'paus' ? Math.round(Math.max(350, ratio * 268))
+        : Math.round(Math.max(440, ratio * 404));
       h = Math.round(w / ratio);
     } else if (this.close) {
       // På smala skärmar behövs framförhållning även när Goomba springer.
@@ -60,6 +68,8 @@ export class Mobil {
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').imageSmoothingEnabled = false;
     }
+    this.tools = Math.round(tools * h / height);
+    this.game.ui.insets = { top: this.tools, bottom: Math.round(controls * h / height) };
     const y = top + (height - ch) / 2;
     const back = this.backdrop;
     back.hidden = !(play && portrait);
@@ -69,19 +79,7 @@ export class Mobil {
       this.top = Math.round(y * w / width);
       const c = back.getContext('2d');
       c.imageSmoothingEnabled = false;
-      const {roomData, project} = this.game;
-      const ground = roomData.instances.find(i => i.y === roomData.height - 20 &&
-        ['Mark', 'Mark_underground'].includes(project.objects[i.object]?.name));
-      this.floor = ground?.y ?? roomData.height;
-      this.soil = null;
-      if (ground) {
-        const img = project.sprites[project.objects[ground.object].sprite].images[0];
-        // Rad 8–23 är jord utan gräs och utan den genomskinliga bottenraden.
-        const tile = document.createElement('canvas');
-        tile.width = img.width; tile.height = 16;
-        tile.getContext('2d').drawImage(img, 0, -8);
-        this.soil = c.createPattern(tile, 'repeat');
-      }
+      this.terrain = this.ground(c, this.game.roomData);
       const bottomY = this.top + h;
       this.shade = c.createLinearGradient(0, bottomY, 0, back.height);
       this.shade.addColorStop(0, 'rgba(24,12,8,0)');
@@ -98,42 +96,63 @@ export class Mobil {
   scenery(view) {
     const canvas = this.backdrop;
     if (canvas.hidden) return;
-    const g = this.game;
-    const layer = g.backgrounds.find(b => b.visible && !b.foreground);
-    const bg = g.project.backgrounds[layer?.bg];
+    const c = canvas.getContext('2d');
+    this.extend(c, this.game.backgrounds, this.terrain,
+      { x: view.x, y: view.y - this.top, w: canvas.width, h: canvas.height });
+    const bottom = this.top + view.h;
+    c.fillStyle = this.shade;
+    c.fillRect(0, bottom, canvas.width, canvas.height - bottom);
+  }
+
+  ground(c, roomData) {
+    const {project} = this.game;
+    const ground = roomData.instances.find(i => i.y === roomData.height - 20 &&
+      ['Mark', 'Mark_underground'].includes(project.objects[i.object]?.name));
+    const floor = ground?.y ?? roomData.height;
+    let soil = null;
+    const img = ground && project.sprites[project.objects[ground.object].sprite].images[0];
+    if (img) {
+      // Rad 8–23 är jord utan gräs och utan den genomskinliga bottenraden.
+      const tile = document.createElement('canvas');
+      tile.width = img.width; tile.height = 16;
+      tile.getContext('2d').drawImage(img, 0, -8);
+      soil = c.createPattern(tile, 'repeat');
+    }
+    return { floor, soil, tile: img };
+  }
+
+  // Samma fortsättning av himmel och jord för spel, startskärm och film.
+  extend(c, backgrounds, terrain, view) {
+    const layer = backgrounds.find(b => b.visible && !b.foreground);
+    const bg = this.game.project.backgrounds[layer?.bg];
     const sky = bg?.img;
     if (!sky) return;
 
-    const c = canvas.getContext('2d');
-    const origin = this.top - view.y;
+    const origin = -view.y;
     const x0 = Math.round(layer.x) - view.x;
     const y0 = Math.round(layer.y) + origin;
-    const floor = this.floor + origin;
+    const floor = terrain.floor + origin;
     // Fortsätt med den övre delen av himlen ovanför banans överkant.
     // I grottan möts klippformationerna genom att spegla taket.
     const cave = bg.name === 'Underground';
-    for (let x = x0 % sky.width - (x0 > 0 ? sky.width : 0); x < canvas.width; x += sky.width) {
+    if (y0 > 0 && !cave) c.drawImage(sky, 0, 0, 1, 1, 0, 0, view.w, y0 + 1);
+    for (let x = x0 % sky.width - (x0 > 0 ? sky.width : 0); x < view.w; x += sky.width) {
       c.drawImage(sky, x, y0);
-      if (y0 <= 0) continue;
-      if (cave) {
+      if (y0 > 0 && cave) {
         c.save(); c.translate(x, y0); c.scale(1, -1);
-        c.drawImage(sky, 0, 0); c.restore();
-      } else {
-        c.drawImage(sky, 0, 0, sky.width, 1, x, 0, sky.width, y0);
+        for (let y = 0; y < y0; y += sky.height) c.drawImage(sky, 0, y);
+        c.restore();
       }
     }
 
     // Förankra mönstret i banan så att det följer kameran även under hopp.
-    if (this.soil && floor < canvas.height) {
+    if (terrain.soil && floor < view.h) {
       c.save();
       c.translate(-view.x, floor + 8);
-      c.fillStyle = this.soil;
-      c.fillRect(view.x, -8, canvas.width, canvas.height - floor);
+      c.fillStyle = terrain.soil;
+      c.fillRect(view.x, -8, view.w, view.h - floor);
       c.restore();
     }
-    const bottom = this.top + view.h;
-    c.fillStyle = this.shade;
-    c.fillRect(0, bottom, canvas.width, canvas.height - bottom);
   }
 
   camera(canvas, view, instances) {
