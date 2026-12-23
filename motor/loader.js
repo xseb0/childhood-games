@@ -259,6 +259,8 @@ function applyPackage(project, v, byName, subOf, textRooms = []) {
     if (i < 0) throw new Error(`Paketet: ${r.efter} (efter för ${r.namn}) finns inte i rumsordningen`);
     order.splice(i + 1, 0, id);
   }
+  // Låt för originalets egna rum: "rum_musik": { "Underground": "underjord" }
+  for (const [n, lat] of Object.entries(v.rum_musik || {})) { const room = byName(project.rooms, n, 'rummet'); room.creation_code = musikKod(lat) + (room.creation_code || ''); }
   if (textRooms.length || v.sidorum) setLevelChain(project, v, byName);
 }
 
@@ -283,6 +285,8 @@ function setLevelChain(project, v, byName) {
 // Variantens "standardrum" ger standardvärden för alla textbanor (rummets egna värden vinner), t.ex.
 // Tomtenissar: { ruta: 32, bredd: 640, hojd: 480, farg: "#0080C0" }. Utan standardrum gäller
 // applyPackages standard (16 px rutor, storlek efter kartan), som Goombas textbanor använder.
+// global.banlat = rummets låt, så att stjärnan och bossen kan byta tillbaka till rätt låt.
+const musikKod = (n) => `global.banlat = ${n};\nif (!sound_isplaying(${n})) { sound_stop_all(); sound_loop(${n}); }\n`;
 async function loadTextRooms(v) {
   const out = [];
   for (const rum of v.nya_rum || []) {
@@ -294,7 +298,7 @@ async function loadTextRooms(v) {
     while (karta.length && !karta[karta.length - 1].trim()) karta.pop();
     let kod = r.kod || '';
     // musik: starta rummets musikslinga om den inte redan spelas (då tystnar annan musik)
-    if (r.musik) kod = `if (!sound_isplaying(${r.musik})) { sound_stop_all(); sound_loop(${r.musik}); }\n` + kod;
+    if (r.musik) kod = musikKod(r.musik) + kod;
     out.push({ ...r, karta, kod, tecken: { ...(v.standardtecken || {}), ...(r.tecken || {}) } });
   }
   return out;

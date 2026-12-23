@@ -1,9 +1,9 @@
 // Startar ett spel: laddning, fast tidssteg (room_speed steg/s), ritning, tangentbord och mus.
-import { loadGame } from './loader.js?v=kast1';
+import { loadGame } from './loader.js?v=lat1';
 import { drawRoom } from './render.js';
-import { Game } from './game.js?v=tunga1';
+import { Game } from './game.js?v=kam2';
 import { Audio } from './audio.js?v=boss1';
-import { Mobil } from './mobil.js?v=kast1';
+import { Mobil } from './mobil.js?v=glid1';
 import { Film, waitForStart } from './film.js?v=kast1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
@@ -25,7 +25,7 @@ export async function startGame(name, canvas, ui, variant) {
   await audio.load();
   ui.ljud?.(audio);
   const sparkod = name === 'goombas' && project.variant?.karta && new URLSearchParams(location.search).get('fusk') !== '1'
-    ? new (await import('./sparkod.js?v=karta2')).Sparkod(project) : null;
+    ? new (await import('./sparkod.js?v=v35')).Sparkod(project) : null;
   // Spel, film och karta har egna bildslingor. Ingen ska hinna ikapp
   // tiden i bakgrunden när webbläsaren åter börjar leverera bildrutor.
   let away = false, activeSince = 0;
@@ -172,13 +172,13 @@ export async function startGame(name, canvas, ui, variant) {
     game.modal = false;
   }
   // Ultimate (PLAN_ULTIMATE etapp 6): paus, bonusräkning och topplista. Bara med "ultimate": true i varianten.
-  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=karta2')).installUltimate({ game, project, canvas, audio, name });
+  if (project.variant?.ultimate) ultimate = (await import('./ultimate.js?v=lat1')).installUltimate({ game, project, canvas, audio, name });
   if (startRum) {
     // Spelet startar som vanligt (spelstart, första rummets kod), sedan direkt till rummet. Motorns egen loadRoom,
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).
     const restart = game.restart.bind(game);
     // ?boss=1 väljer bara startplats. Låt kontrollpunkten sköta återstart efter en träff.
-    const bossStart = name === 'goombas' && startParams.get('boss') === '1' && ['W1_4', 'W2_4'].includes(startNamn);
+    const bossStart = name === 'goombas' && startParams.get('boss') === '1' && ['W1_4', 'W2_4', 'W3_4', 'W4_4', 'W5_4'].includes(startNamn);
     game.restart = () => {
       restart();
       Game.prototype.loadRoom.call(game, startRum.id);

@@ -180,7 +180,7 @@ class Ultimate {
     this.glomBanan();
     this.laddaRum(id);
     this.nyBana();
-    if (![...this.audio.playing.values()].some((l) => l.some((x) => x.loop)) && !this.audio.pending.some((p) => p[1])) this.audio.play(this.project.sounds.find((x) => x && x.name === 'classicmusic').id, true);
+    if (![...this.audio.playing.values()].some((l) => l.some((x) => x.loop)) && !this.audio.pending.some((p) => p[1])) this.audio.play(g.globals.banlat ?? this.project.sounds.find((x) => x && x.name === 'classicmusic').id, true);
     g.ui.render();
   }
   glomBanan() {

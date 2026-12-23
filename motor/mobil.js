@@ -173,7 +173,11 @@ export class Mobil {
       const px = player.x + 10, py = player.y + 10;
       const ahead = (g._look || 0) * Math.min(1, w / 375);
       // Ha både spelaren och den rusande bossen i bild där det finns plats.
-      const target = this.boss ? (px + this.boss.x + 14 - w) / 2 : px + ahead - w / 2;
+      // Glid över till bossvyn på 45 bilder i stället för att hoppa.
+      this.bossV = this.last ? clamp((this.bossV || 0) + (this.boss ? 1 : -1) / 45, 0, 1) : 0;
+      if (this.boss) this.bossX = this.boss.x;
+      const e = this.bossV * this.bossV * (3 - 2 * this.bossV), fri = px + ahead - w / 2;
+      const target = e ? fri + ((px + this.bossX + 14 - w) / 2 - fri) * e : fri;
       x = this.last ? x + (target - x) * 0.24 : target;
       x = clamp(x, px - w * 0.78, px - w * 0.22);
       // En vanlig studs ska inte få marken att gunga. Följ högre hopp

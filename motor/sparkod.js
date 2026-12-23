@@ -1,32 +1,36 @@
-// Fast ordning i version 1. Varje bit betyder en klarad bana, även om man
+// Fast ordning. Version 1 (6 siffror, börjar på 1) gäller värld 1-2, version 2 (10 siffror, börjar på 2) värld 1-5.
+// Varje bit betyder en klarad bana, även om man
 // tagit en genväg. De två sista siffrorna fångar felskrivningar.
-const rum = ['Bana1', 'W1_2', 'W1_3', 'W1_4', 'W2_1', 'W2_2', 'W2_3', 'W2_4'];
+const rum = ['Bana1', 'W1_2', 'W1_3', 'W1_4', 'W2_1', 'W2_2', 'W2_3', 'W2_4',
+  'W3_1', 'W3_2', 'W3_3', 'W3_4', 'W4_1', 'W4_2', 'W4_3', 'W4_4', 'W5_1', 'W5_2', 'W5_3', 'W5_4'];
 
 export function skapaKod(klara) {
   const mask = rum.reduce((m, r, i) => klara.has(r) ? m | (1 << i) : m, 0);
   if (!mask) return '';
-  const bas = (1000 + mask) * 100;
+  const bas = (mask < 256 ? 1000 + mask : 20000000 + mask) * 100;
   return String(bas + 98 - bas % 97);
 }
 
 export function lasKod(text) {
   const kod = text.trim().replace(/[\s-]/g, '');
-  if (!/^1[0-9]{5}$/.test(kod)) return null;
-  const mask = Number(kod.slice(0, 4)) - 1000;
-  if (mask < 1 || mask > 255) return null;
+  const ny = /^2[0-9]{9}$/.test(kod);
+  if (!ny && !/^1[0-9]{5}$/.test(kod)) return null;
+  const mask = Number(kod.slice(0, -2)) - (ny ? 20000000 : 1000);
+  if (ny ? mask < 256 || mask >= 1 << rum.length : mask < 1 || mask > 255) return null;
   const klara = new Set(rum.filter((r, i) => mask & (1 << i)));
   return skapaKod(klara) === kod ? klara : null;
 }
 
-function status(klara) {
+function status(klara, totalt) {
   const antal = rum.filter(r => klara.has(r)).length;
-  return antal === rum.length ? 'Alla 8 banor klarade!' : antal + ' av 8 banor klarade';
+  return antal >= totalt ? `Alla ${totalt} banor klarade!` : `${antal} av ${totalt} banor klarade`;
 }
 
 export class Sparkod {
   constructor(project) {
     this.key = project.saveKey + 'banor';
     this.klara = new Set();
+    this.totalt = rum.filter(r => r === 'Bana1' || project.variant.nya_rum.some(n => n.namn === r)).length;
     this.lasLokalt();
     const id = s => document.getElementById(s);
     this.knapp = id('sparknapp');
@@ -37,7 +41,7 @@ export class Sparkod {
       const kod = skapaKod(this.klara);
       id('kodrad').hidden = !kod;
       id('dinkod').textContent = kod;
-      id('sparstatus').textContent = kod ? status(this.klara) : 'Du får en sparkod när du klarat din första bana.';
+      id('sparstatus').textContent = kod ? status(this.klara, this.totalt) : 'Du får en sparkod när du klarat din första bana.';
       id('sparinfo').textContent = this.paus ?
         'När du laddar avslutas den pågående banan och kartan öppnas. Klarade banor behålls.' :
         'Koden flyttar dina klarade banor. Banor du redan klarat här behålls.';
@@ -58,13 +62,13 @@ export class Sparkod {
     };
     falt.oninput = () => {
       const klara = lasKod(falt.value);
-      besked.textContent = klara ? status(klara) : '';
+      besked.textContent = klara ? status(klara, this.totalt) : '';
     };
     id('sparform').onsubmit = e => {
       e.preventDefault();
       const nya = lasKod(falt.value);
       if (!nya) {
-        besked.textContent = 'Ogiltig sparkod. Kontrollera de sex siffrorna.';
+        besked.textContent = 'Ogiltig sparkod. Kontrollera siffrorna.';
         falt.focus(); falt.select();
         return;
       }

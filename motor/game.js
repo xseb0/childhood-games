@@ -402,6 +402,7 @@ export class Game {
     if (this.roomData) {
       for (const inst of this.instances.slice()) if (!inst.deleted) this.event(inst, EV.other, 5, inst);
       this.minneLamna();
+      if (id === this.roomId) this.minneDod();
     }
     this.sceneChange = null;
     this.frys = -1;
@@ -409,7 +410,7 @@ export class Game {
     this.instances = keep;
     this.roomData = room;
     this.roomId = id;
-    this.view = null;
+    this.view = null; this._camRoom = null;   // även samma rum igen (död): kameran börjar om hos spelaren och släpper bossarenan
     if (room.views_enabled) {
       const v = room.views.find((v) => v.visible);
       if (v) this.view = { ...v };
@@ -443,6 +444,7 @@ export class Game {
   //   { objekt: ["Coin"] }                                  borta om instansen är förstörd när rummet lämnas
   //   { objekt: ["Coin_block", ...], blir: "Dud_block" }    förstört och ett Dud_block står på platsen = blir Dud_block
   //   { objekt: ["Hejagoomba"], nar: "gav", satt: {...} }   variabeln nar sann = variablerna i satt sätts nästa gång
+  //   fylls_vid_dod: true                                   glöms när man dör, men inte när man byter rum
   // Bara rummets egna instanser (id ur rummet) räknas; fiender, tegel och allt annat kommer tillbaka.
   // Banan = global.nasta_bana efter rummets skapandekod (sidorum ärver banans, som drakmynten och rörvarpen).
   // Minnet glöms vid ny bana, nytt spel (restart) och när global.minne_lev sätts till -999 (pausens "Börja om
@@ -474,14 +476,18 @@ export class Game {
         if (inst && truthy(inst.vars[regel.nar] ?? 0)) this.minne.set(key, { satt: regel.satt || {} });
       } else if (inst) {
         // bara bytet till resten räknas: ett mynt som P-knappen gjort till tegel just nu är inte taget
-        if (regel.blirId !== undefined && inst.object_index === regel.blirId) this.minne.set(key, { till: regel.blirId });
+        if (regel.blirId !== undefined && inst.object_index === regel.blirId) this.minne.set(key, { till: regel.blirId, regel });
       } else if (regel.blirId !== undefined) {
         // ?-blocken förstörs och lägger ett Dud_block på sin plats (även när hammaren slår sönder dem)
         const rest = this.instances.find((i) => !i.deleted && i.object_index === regel.blirId
           && Math.abs(i.x - ri.x) <= 1 && Math.abs(i.y - ri.y) <= 1);
-        this.minne.set(key, rest ? { till: regel.blirId } : { borta: true });
+        this.minne.set(key, { ...(rest ? { till: regel.blirId } : { borta: true }), regel });
       } else this.minne.set(key, { borta: true });
     }
+  }
+
+  minneDod() {
+    if (this.minne) for (const [k, m] of this.minne) if (m.regel?.fylls_vid_dod) this.minne.delete(k);
   }
 
   minneAterstall() {
@@ -807,7 +813,13 @@ export class Game {
     const dx = inst.x - inst.xprevious;
     if (first) this._look = 0;
     else if (Math.abs(dx) > 0.5) this._look += (Math.sign(dx) * (k.framfor ?? 60) - this._look) * 0.06;
-    const tx = inst.x + 12 + this._look - v.w / 2;
+    let tx = inst.x + 12 + this._look - v.w / 2;
+    // global.kam_x: en boss håller arenan i bild. Kameran glider dit (och tillbaka) på 45 steg i stället för att hoppa.
+    if (first) { this.globals.kam_x = -1; this._arena = 0; }
+    const lasa = (this.globals.kam_x ?? -1) >= 0;
+    if (lasa) this._arenaX = this.globals.kam_x;
+    this._arena = Math.max(0, Math.min(1, (this._arena || 0) + (lasa ? 1 : -1) / 45));
+    if (this._arena > 0) tx += (this._arenaX - tx) * this._arena * this._arena * (3 - 2 * this._arena);
     const vx = first ? tx : v.x + (tx - v.x) * (k.mjuk ?? 0.2);
     let vy = v.y;
     const iy = Math.round(inst.y);

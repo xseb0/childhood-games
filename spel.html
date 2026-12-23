@@ -193,13 +193,13 @@
   </section>
   <form id="sparform" autocomplete="off">
     <label for="laddakod">Ladda från sparkod</label>
-    <div class="rad"><input id="laddakod" type="text" inputmode="numeric" enterkeyhint="go" placeholder="6 siffror" aria-describedby="sparinfo sparbesked"><button id="ladda" type="submit">Ladda</button></div>
+    <div class="rad"><input id="laddakod" type="text" inputmode="numeric" enterkeyhint="go" placeholder="Siffrorna" aria-describedby="sparinfo sparbesked"><button id="ladda" type="submit">Ladda</button></div>
     <p id="sparbesked" role="status"></p>
     <p id="sparinfo"></p>
   </form>
 </dialog>
 <script type="module">
-import { startGame } from './motor/main.js?v=tunga1';
+import { startGame } from './motor/main.js?v=v35';
 
 const q = new URLSearchParams(location.search);
 
