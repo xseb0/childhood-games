@@ -1,7 +1,7 @@
 // GML-funktioner. Bara det spelen använder plus vanliga grundfunktioner.
 // Signatur: (game, ctx, args) => värde
 import { GmlError, truthy } from './gml.js';
-import { drawSprite } from './render.js';
+import { drawSprite } from './render.js?v=mob1';
 import { gmColor } from './loader.js';
 import { drawText, textWidth, textHeight } from './font.js';
 

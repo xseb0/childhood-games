@@ -1,7 +1,7 @@
 // Goombas Ultimate. Spelregler, aktivering av fiender och projektiler använder
 // fortfarande originalvyn. Bara ritning och pekkoordinater följer mobilkameran.
 import { drawText } from './font.js';
-import { drawSprite } from './render.js';
+import { drawSprite } from './render.js?v=mob1';
 
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 
@@ -12,7 +12,7 @@ export class Mobil {
     this.hud = p.objects.findIndex(o => o?.name === 'Hud');
     this.coin = p.sprites.findIndex(s => s?.name === 'Coin');
     this.dragon = p.sprites.findIndex(s => s?.name === 'spr_drakmynt');
-    this.bosses = p.objects.filter(o => ['General_toad', 'Yoshi_boss'].includes(o?.name)).map(o => o.id);
+    this.bosses = p.objects.filter(o => ['General_toad', 'Yoshi_boss', 'Wario_boss', 'Daisy_boss', 'Waluigi_boss', 'Luigi_boss'].includes(o?.name)).map(o => o.id);
     this.backdrop = document.createElement('canvas');
     this.backdrop.id = 'omgivning';
     this.backdrop.hidden = true;
@@ -68,26 +68,27 @@ export class Mobil {
       const scale = Math.min(width / w, height / h);
       cw = w * scale; ch = h * scale;
     }
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w; canvas.height = h;
+    this.h = h;
+    const y = top + (height - ch) / 2;
+    // I stående fortsätter spelduken ner bakom pekknapparna. Då kapas inga plattformar eller figurer mitt i bilden.
+    const nere = play && portrait ? Math.max(0, Math.ceil((innerHeight - y - ch) * w / cw)) : 0;
+    ch += nere * cw / w;
+    if (canvas.width !== w || canvas.height !== h + nere) {
+      canvas.width = w; canvas.height = h + nere;
       canvas.getContext('2d').imageSmoothingEnabled = false;
     }
     this.tools = Math.round(tools * h / height);
     this.game.ui.insets = { top: this.tools, bottom: Math.round(controls * h / height) };
-    const y = top + (height - ch) / 2;
     const back = this.backdrop;
-    back.hidden = !(play && portrait);
+    back.hidden = !(play && portrait && y > 0);
     if (!back.hidden) {
       back.width = w;
-      back.height = Math.round(innerHeight * w / width);
-      this.top = Math.round(y * w / width);
+      this.top = Math.ceil(y * w / width);
+      back.height = this.top;
+      back.style.height = y + 'px';
       const c = back.getContext('2d');
       c.imageSmoothingEnabled = false;
       this.terrain = this.ground(c, this.game.roomData);
-      const bottomY = this.top + h;
-      this.shade = c.createLinearGradient(0, bottomY, 0, back.height);
-      this.shade.addColorStop(0, 'rgba(24,12,8,0)');
-      this.shade.addColorStop(1, 'rgba(24,12,8,.35)');
     }
     Object.assign(canvas.style, {
       width: cw + 'px', height: ch + 'px', left: (width - cw) / 2 + 'px',
@@ -95,17 +96,89 @@ export class Mobil {
     });
   }
 
-  // Bakom pekknapparna fortsätter bara landskapet. Håll spelare, fiender,
-  // föremål och poängrad på spelduken, även när kameran följer ett högt hopp.
+  // Himlen ovanför spelduken, bakom verktygsknapparna.
   scenery(view) {
     const canvas = this.backdrop;
     if (canvas.hidden) return;
     const c = canvas.getContext('2d');
     this.extend(c, this.game.backgrounds, this.terrain,
       { x: view.x, y: view.y - this.top, w: canvas.width, h: canvas.height });
-    const bottom = this.top + view.h;
-    c.fillStyle = this.shade;
-    c.fillRect(0, bottom, canvas.width, canvas.height - bottom);
+  }
+
+  // Under banans underkant: jord där banan har mark, mörknande landskap där den har hål.
+  // Jorden ritas framför föremålen, så att inget som ligger under marken syns.
+  under(view) {
+    const g = this.game, H = g.roomData.height;
+    if (view.y + view.h <= H) return null;
+    if (this.markRum !== g.roomData || this.markSteg > g.stepCount) this.markMat();
+    const x = view.x, y = H, w = view.w, h = view.y + view.h - H;
+    const tona = (c, farg, till) => {
+      const t = c.createLinearGradient(0, y, 0, y + h);
+      t.addColorStop(0, `rgba(${farg},0)`); t.addColorStop(1, `rgba(${farg},${till})`);
+      c.fillStyle = t; c.fillRect(x, y, w, h);
+    };
+    return {
+      djup: -7500,
+      bak: (c) => {
+        const layer = g.backgrounds.find(b => b.visible && !b.foreground), img = g.project.backgrounds[layer?.bg]?.img;
+        if (!img) return;
+        const rad = ((H - 1 - Math.round(layer.y)) % img.height + img.height) % img.height;
+        const x0 = Math.round(layer.x);
+        for (let q = x - (((x - x0) % img.width) + img.width) % img.width; q < x + w; q += img.width)
+          c.drawImage(img, 0, rad, img.width, 1, q, y, img.width, h);
+        tona(c, '6,8,16', .8);
+        // stenpelare som står i hålen fortsätter också ner (ramens bitar: 8 = fri till vänster, 4 = fri till höger)
+        for (const [a, z, bilder] of this.pelare) if (z > x && a < x + w)
+          for (let q = a; q < z; q += 16) for (let r = H - 20; r < y + h; r += 16)
+            c.drawImage(bilder[(q === a ? 8 : 0) + (q + 16 === z ? 4 : 0)], q, r);
+      },
+      fram: (c) => {
+        if (!this.jord) return;
+        c.save();
+        c.beginPath(); c.rect(x, y, w, h); c.clip();
+        const { img, rad, hojd, y0 } = this.jord, b = img.width;
+        for (const [a, z] of this.mark) {
+          if (z <= x || a >= x + w) continue;
+          c.save(); c.beginPath(); c.rect(a, y, z - a, h); c.clip();
+          for (let q = Math.floor(Math.max(a, x) / b) * b; q < Math.min(z, x + w); q += b)
+            for (let r = y0; r < y + h; r += hojd) if (r + hojd > y) c.drawImage(img, 0, rad, b, hojd, q, r, b, hojd);
+          const t = c.createLinearGradient(0, y, 0, y + h);
+          t.addColorStop(0, 'rgba(24,12,8,0)'); t.addColorStop(1, 'rgba(24,12,8,.35)');
+          c.fillStyle = t; c.fillRect(a, y, z - a, h);
+          c.restore();
+        }
+        c.restore();
+      },
+    };
+  }
+
+  // Mät en gång per rum var marken når ner till banans underkant, och hur jorden där ser ut.
+  markMat() {
+    const g = this.game, p = g.project, H = g.roomData.height, bitar = [];
+    this.markRum = g.roomData; this.markSteg = g.stepCount; this.jord = null; this.pelare = [];
+    const kant = [];
+    for (const i of g.instances) {
+      const o = p.objects[i.object_index], img = p.sprites[i.sprite_index]?.images[0];
+      if (!i.deleted && o?.name === 'Mark' && i.y === H - 36 && p.sprites[i.sprite_index]?.images.length === 16) kant.push(i);
+      if (i.deleted || !img || i.y > H - 4 || i.y + img.height < H - 4) continue;
+      if (!/^(Mark|Mark_underground|Smal_mark|Kvicksand|Rör.*)$/.test(o?.name)) continue;
+      bitar.push([i.x, i.x + img.width]);
+      if (!this.jord && /^Mark/.test(o.name) && i.y === H - 20) {
+        const hojd = Math.min(16, img.height - 8);
+        if (hojd > 0) this.jord = { img, rad: 8, hojd, y0: i.y + 8 };
+      }
+    }
+    kant.sort((q, r) => q.x - r.x);
+    let start = null;
+    for (const i of kant) {
+      if (i.image_index & 8) start = i.x;
+      if (i.image_index & 4 && start !== null) { this.pelare.push([start, i.x + 16, p.sprites[i.sprite_index].images]); start = null; }
+    }
+    this.mark = [];
+    for (const [a, z] of bitar.sort((q, r) => q[0] - r[0])) {
+      const sist = this.mark.at(-1);
+      if (sist && a <= sist[1] + 1) sist[1] = Math.max(sist[1], z); else this.mark.push([a, z]);
+    }
   }
 
   ground(c, roomData) {
@@ -162,9 +235,9 @@ export class Mobil {
   camera(canvas, view, instances) {
     if (!this.close) {
       this.scenery(view);
-      return view;
+      return { ...view, h: canvas.height };
     }
-    const g = this.game, room = g.roomData, w = canvas.width, h = canvas.height;
+    const g = this.game, room = g.roomData, w = canvas.width, h = this.h;
     const follow = g.project.view_follow || [g.view?.follow];
     const player = instances.find(i => follow.includes(i.object_index));
     this.boss = instances.find(i => this.bosses.includes(i.object_index) && i.vars.vaken);
@@ -187,7 +260,7 @@ export class Mobil {
     this.last = { x: Math.round(clamp(x, 0, room.width - w)),
                   y: Math.round(clamp(y, 0, room.height - h)), w, h };
     this.scenery(this.last);
-    return this.last;
+    return { ...this.last, h: canvas.height };
   }
 
   // Kompakt rad mellan verktygsknapparna, med samma pixelfont och mynt som i spelet.

@@ -34,7 +34,8 @@ export function drawSprite(ctx, project, spriteId, frame, x, y, alpha = 1, scale
 
 // view = {x, y, w, h}: den del av rummet som visas. Canvas har view-storlek.
 // drawInst(ctx, inst): körs per instans; returnerar sant om den ritat själv (GM:s draw-händelse).
-export function drawRoom(ctx, project, room, instances, view, drawInst) {
+// extra = { bak(ctx), fram(ctx), djup }: mobilens fortsättning under banan, bakom respektive framför föremålen.
+export function drawRoom(ctx, project, room, instances, view, drawInst, extra) {
   ctx.save();
   ctx.translate(-view.x, -view.y);
   if (room.draw_color) {
@@ -44,15 +45,18 @@ export function drawRoom(ctx, project, room, instances, view, drawInst) {
   for (const def of room.backgrounds) {
     if (def.visible && !def.foreground) drawBackgroundLayer(ctx, project, def, room.width, room.height);
   }
+  extra?.bak(ctx);
   // Tiles och instanser: högre djup ritas först. Lika djup: skapandeordning.
   const items = [];
+  if (extra) items.push({ depth: extra.djup, order: -1, fram: extra.fram });
   for (const t of room.tiles) items.push({ depth: t.depth, order: -1, tile: t });
   instances.forEach((inst, i) => {
     if (inst.visible) items.push({ depth: inst.depth, order: i, inst });
   });
   items.sort((a, b) => (b.depth - a.depth) || (a.order - b.order));
   for (const it of items) {
-    if (it.tile) {
+    if (it.fram) it.fram(ctx);
+    else if (it.tile) {
       const bg = project.backgrounds[it.tile.bg];
       if (bg && bg.img) {
         const t = it.tile;

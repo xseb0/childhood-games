@@ -199,7 +199,7 @@
   </form>
 </dialog>
 <script type="module">
-import { startGame } from './motor/main.js?v=v35';
+import { startGame } from './motor/main.js?v=v6a';
 
 const q = new URLSearchParams(location.search);
 
@@ -223,7 +223,7 @@ if (q.get('fps') === '1') fpsEl.style.display = '';
 const ruta = document.getElementById('ruta');
 let titel = namn;
 const pekskarm = q.get('pek') === '1' || matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches;
-const mobile = pekskarm && namn === 'goombas' && q.get('variant') === 'ultimate';
+const mobile = pekskarm && namn === 'goombas' && /^(ultimate|varld\d)$/.test(q.get('variant'));
 if (mobile) document.body.classList.add('mobil', 'pekskarm', 'intro');
 const ui = {
   mobile,
@@ -295,7 +295,7 @@ const ui = {
 function pekknappar(game) {
   const variant = q.get('variant');
   const behovs = new Set([37, 38, 39]);
-  if (namn === 'goombas' && (variant === 'komplett' || variant === 'ultimate')) { behovs.add(40); behovs.add(32); }
+  if (namn === 'goombas' && (variant === 'komplett' || /^(ultimate|varld\d)$/.test(variant))) { behovs.add(40); behovs.add(32); }
   const pek = document.getElementById('pek');
   const vanster = pek.querySelector('[data-k="37"]');
   const hoger = pek.querySelector('[data-k="39"]');

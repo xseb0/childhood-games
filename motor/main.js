@@ -1,9 +1,9 @@
 // Startar ett spel: laddning, fast tidssteg (room_speed steg/s), ritning, tangentbord och mus.
 import { loadGame } from './loader.js?v=lat1';
-import { drawRoom } from './render.js';
+import { drawRoom } from './render.js?v=mob1';
 import { Game } from './game.js?v=kam2';
 import { Audio } from './audio.js?v=boss1';
-import { Mobil } from './mobil.js?v=glid1';
+import { Mobil } from './mobil.js?v=mob2';
 import { Film, waitForStart } from './film.js?v=kast1';
 
 // Webbläsarens tangentnamn -> Windows virtual key codes (som GM använder)
@@ -64,7 +64,7 @@ export async function startGame(name, canvas, ui, variant) {
           return true;
         }
         return game.drawEvent(c, i);
-      });
+      }, mobile?.under(v));
     } finally { game.drawView = null; }
     if (fusk) fusk.draw(ctx, v);  // ?fusk=1: blockinnehåll, rörmål, FUSK-markören (motor/fusk.js)
   };
@@ -178,7 +178,7 @@ export async function startGame(name, canvas, ui, variant) {
     // inte Ultimate-lagrets, så att hoppet aldrig räknas som en klarad bana (bonusräkning).
     const restart = game.restart.bind(game);
     // ?boss=1 väljer bara startplats. Låt kontrollpunkten sköta återstart efter en träff.
-    const bossStart = name === 'goombas' && startParams.get('boss') === '1' && ['W1_4', 'W2_4', 'W3_4', 'W4_4', 'W5_4'].includes(startNamn);
+    const bossStart = name === 'goombas' && startParams.get('boss') === '1' && ['W1_4', 'W2_4', 'W3_4', 'W4_4', 'W5_4', 'W6_4'].includes(startNamn);
     game.restart = () => {
       restart();
       Game.prototype.loadRoom.call(game, startRum.id);

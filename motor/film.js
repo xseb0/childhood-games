@@ -56,7 +56,7 @@
 //   { blinka: "id", tid }                                        figuren blinkar (som när Mario växer eller tar en stjärna)
 //   mobilfokus: bildens mitt (x) eller id för en figur att följa. mobilpan: sekunder till nytt utsnitt.
 //   bubbla/skylt: text kan delas i rader med "\n" eller "#"
-import { drawRoom } from './render.js';
+import { drawRoom } from './render.js?v=mob1';
 import { drawText, FONT_W, lines as textRader } from './font.js';
 
 const STEG = 1 / 30;
